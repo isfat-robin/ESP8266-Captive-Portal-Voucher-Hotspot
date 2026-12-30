@@ -1,13 +1,13 @@
-<h1 align="center">FAMHOTSPOT</h1>
+<h1 align="center">ESP8266 Voucher Hotspot</h1>
 
 <p align="center">
-  <strong>ESP8266 Smart Captive Portal &amp; Voucher Wi-Fi Hotspot</strong><br>
+  <strong>FAMHOTSPOT — Smart Captive Portal &amp; Voucher Wi-Fi Hotspot</strong><br>
   A complete captive portal, voucher / payment manager and web admin dashboard for <strong>NodeMCU 1.0 (ESP-12E, 4 MB flash)</strong>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/isfat-robin/FAMHOTSPOT/releases/latest">
-    <img src="https://img.shields.io/github/v/release/isfat-robin/FAMHOTSPOT?style=for-the-badge&label=Release&color=0A84FF" alt="Latest release">
+  <a href="https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest">
+    <img src="https://img.shields.io/github/v/release/isfat-robin/ESP8266-Voucher-Hotspot?style=for-the-badge&label=Release&color=0A84FF" alt="Latest release">
   </a>
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License">
   <img src="https://img.shields.io/badge/Platform-ESP8266%20%2F%20NodeMCU%201.0-2EA44F?style=for-the-badge" alt="Platform ESP8266 NodeMCU">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/isfat-robin/FAMHOTSPOT/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin">
+  <a href="https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin">
     <img src="assets/button-firmware.svg" width="300" alt="Download full firmware BIN">
   </a>
   <a href="https://github.com/isfat-robin/ESP8266-Flasher/releases/latest">
@@ -25,7 +25,7 @@
 
 The board joins your router as a Wi-Fi client (STA), broadcasts its own hotspot (SoftAP), NATs internet to connected clients, and controls access through vouchers, packages and a bilingual (বাংলা / English) captive portal. Everything is managed from a responsive web dashboard — no app required.
 
-> **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন ড্যাশবোর্ড দেয়। উপরের **Download Full Firmware BIN** বাটনে ক্লিক করে এক ফাইলের ফার্মওয়্যার নামাতে পারেন; নিচে Windows / Linux / Android ইনস্টল, প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
+> **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT (ESP8266 Voucher Hotspot) হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন ড্যাশবোর্ড দেয়। উপরের **Download Full Firmware BIN** বাটনে ক্লিক করে এক ফাইলের ফার্মওয়্যার নামাতে পারেন; নিচে Windows / Linux / Android ইনস্টল, প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
 
 ---
 
@@ -82,15 +82,15 @@ The board joins your router as a Wi-Fi client (STA), broadcasts its own hotspot 
 
 ## Installation
 
-Choose one of the three installation methods below. All prebuilt files are in **[FAMHOTSPOT Releases](https://github.com/isfat-robin/FAMHOTSPOT/releases/latest)**, and the flasher tools are in the separate **[ESP8266-Flasher](https://github.com/isfat-robin/ESP8266-Flasher)** repository.
+Choose one of the three installation methods below. All prebuilt files are in **[Releases](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest)**, and the flasher tools are in the separate **[ESP8266-Flasher](https://github.com/isfat-robin/ESP8266-Flasher)** repository.
 
 ### Prebuilt firmware images
 
 | File | Size | Flash address | Purpose |
 |---|---|---|---|
-| [`FAMHOTSPOT-NodeMCU-4MB-full.bin`](https://github.com/isfat-robin/FAMHOTSPOT/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin) | 4,194,304 B (4 MB) | `0x000000` | **One-file full image** — firmware + LittleFS combined; flash only this file |
-| [`firmware.bin`](https://github.com/isfat-robin/FAMHOTSPOT/releases/latest/download/firmware.bin) | 480,128 B | `0x000000` | Firmware only (keeps filesystem/settings; separates advanced flashing) |
-| [`littlefs.bin`](https://github.com/isfat-robin/FAMHOTSPOT/releases/latest/download/littlefs.bin) | 1,024,000 B | `0x300000` | LittleFS filesystem only (portal + admin pages; resets settings/vouchers) |
+| [`FAMHOTSPOT-NodeMCU-4MB-full.bin`](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin) | 4,194,304 B (4 MB) | `0x000000` | **One-file full image** — firmware + LittleFS combined; flash only this file |
+| [`firmware.bin`](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/firmware.bin) | 480,128 B | `0x000000` | Firmware only (keeps filesystem/settings; separates advanced flashing) |
+| [`littlefs.bin`](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/littlefs.bin) | 1,024,000 B | `0x300000` | LittleFS filesystem only (portal + admin pages; resets settings/vouchers) |
 
 SHA-256 checksums:
 
@@ -193,7 +193,8 @@ If you need Android's "Sign in to network" auto-popup, **Settings → Hotspot IP
 **Prerequisites:** [PlatformIO Core](https://platformio.org/install/cli) (or VS Code + PlatformIO IDE), Python 3, USB-serial driver.
 
 ```bash
-cd FAMHOTSPOT
+git clone https://github.com/isfat-robin/ESP8266-Voucher-Hotspot.git
+cd ESP8266-Voucher-Hotspot
 pio run -e nodemcuv2                 # build firmware -> .pio/build/nodemcuv2/firmware.bin
 pio run -e nodemcuv2 -t buildfs      # build LittleFS -> .pio/build/nodemcuv2/littlefs.bin
 pio run -e nodemcuv2 -t upload       # flash firmware (COM port)
@@ -204,7 +205,7 @@ pio run -e nodemcuv2 -t uploadfs     # flash LittleFS
 - `scripts/sync_gzip_assets.py` runs automatically before every build and regenerates deterministic `data/*.html.gz` files; the web server serves `.gz` when the browser supports gzip.
 - `scripts/reset_after_upload.py` pulses RTS/DTR after upload so CH340 boards restart without a power cycle.
 - `ESPAsyncWebServer` 3.12.1 is vendored under `lib/` with heap-safety patches; `ESPAsyncTCP@^2.0.0` is pulled by PlatformIO.
-- In the **Windows/Linux flasher**, select the `FAMHOTSPOT` project folder to build and flash from source in one click.
+- In the **Windows/Linux flasher**, select the cloned project folder (`ESP8266-Voucher-Hotspot`) to build and flash from source in one click.
 
 ### Creating a merged full image from local build output
 
@@ -228,7 +229,7 @@ Flash the merged file at `0x000000` with the Windows/Linux flasher's **Select BI
 ## Project structure
 
 ```text
-FAMHOTSPOT/
+ESP8266-Voucher-Hotspot/
 ├── platformio.ini              PlatformIO build configuration
 ├── src/
 │   ├── main.cpp                boot sequence + cooperative loop()
@@ -246,7 +247,9 @@ FAMHOTSPOT/
 │   └── ESPAsyncWebServer/      vendored async web server with heap-safety patches
 ├── scripts/
 │   ├── sync_gzip_assets.py     deterministic .html.gz pre-build sync
-│   └── reset_after_upload.py   post-upload RTS/DTR reset
+│   ├── reset_after_upload.py   post-upload RTS/DTR reset
+│   └── make_full_bin.py        merged 4 MB flash-image builder
+├── assets/                     README download-button SVGs
 ├── screenshots/                portal, voucher print and admin screenshots
 ├── LICENSE                     MIT License
 ├── README.md                   this file
