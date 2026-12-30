@@ -12,7 +12,7 @@
     <path d="M8 0v3M12 0v3M16 0v3M8 21v3M12 21v3M16 21v3M0 8h3M0 12h3M0 16h3M21 8h3M21 12h3M21 16h3" stroke-width="1.6"/>
     <path d="M12 7v8M8.6 11.8 12 15.2l3.4-3.4" stroke-width="2.1"/>
   </g>
-  <text x="80" y="26" fill="#ffffff" fill-opacity="0.72" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.4">DOWNLOAD</text>
-  <text x="80" y="48" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Full Firmware (4 MB)</text>
+  <text x="80" y="26" fill="#ffffff" fill-opacity="0.72" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.1">DOWNLOAD - 4 MB ONE-FILE</text>
+  <text x="80" y="48" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Full Firmware BIN</text>
   <path d="M296 24 l8 8 -8 8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9"/>
 </svg>

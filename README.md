@@ -23,7 +23,7 @@
   </a>
 </p>
 
-The board joins your router as a Wi-Fi client (STA), broadcasts its own hotspot (SoftAP), NATs internet to connected clients, and controls access through vouchers, packages and a bilingual (বাংলা / English) captive portal. Everything is managed from a responsive web dashboard — no app required.
+FAMHOTSPOT (ESP8266 Voucher Hotspot) is a smart captive portal and voucher-based Wi-Fi hotspot system built on the ESP8266 (NodeMCU / ESP-12E, 4 MB). The device connects to your router as a Wi-Fi client (STA), broadcasts its own hotspot (SoftAP), controls internet access for clients through vouchers and packages, and lets you manage the entire system from a full-featured web admin panel. Click the **Download Full Firmware BIN** button above to download the single-file firmware; installation for Windows / Linux / Android, first-time setup, features and troubleshooting are covered below.
 
 > **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT (ESP8266 Voucher Hotspot) হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট সিস্টেম। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ক্লায়েন্টদের ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন প্যানেল থেকে সম্পূর্ণ সিস্টেম নিয়ন্ত্রণ করা যায়। উপরের **Download Full Firmware BIN** বাটনে ক্লিক করে এক ফাইলের ফার্মওয়্যার ডাউনলোড করতে পারেন; নিচে Windows / Linux / Android ইনস্টল, প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
 
