@@ -194,7 +194,7 @@ If you need Android's "Sign in to network" auto-popup, **Settings → Hotspot IP
 
 ```bash
 git clone https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot.git
-cd ESP8266-Voucher-Hotspot
+cd ESP8266-Captive-Portal-Voucher-Hotspot
 pio run -e nodemcuv2                 # build firmware -> .pio/build/nodemcuv2/firmware.bin
 pio run -e nodemcuv2 -t buildfs      # build LittleFS -> .pio/build/nodemcuv2/littlefs.bin
 pio run -e nodemcuv2 -t upload       # flash firmware (COM port)
@@ -205,7 +205,7 @@ pio run -e nodemcuv2 -t uploadfs     # flash LittleFS
 - `scripts/sync_gzip_assets.py` runs automatically before every build and regenerates deterministic `data/*.html.gz` files; the web server serves `.gz` when the browser supports gzip.
 - `scripts/reset_after_upload.py` pulses RTS/DTR after upload so CH340 boards restart without a power cycle.
 - `ESPAsyncWebServer` 3.12.1 is vendored under `lib/` with heap-safety patches; `ESPAsyncTCP@^2.0.0` is pulled by PlatformIO.
-- In the **Windows/Linux flasher**, select the cloned project folder (`ESP8266-Voucher-Hotspot`) to build and flash from source in one click.
+- In the **Windows/Linux flasher**, select the cloned project folder (`ESP8266-Captive-Portal-Voucher-Hotspot`) to build and flash from source in one click.
 
 ### Creating a merged full image from local build output
 
@@ -229,7 +229,7 @@ Flash the merged file at `0x000000` with the Windows/Linux flasher's **Select BI
 ## Project structure
 
 ```text
-ESP8266-Voucher-Hotspot/
+ESP8266-Captive-Portal-Voucher-Hotspot/
 ├── platformio.ini              PlatformIO build configuration
 ├── src/
 │   ├── main.cpp                boot sequence + cooperative loop()
