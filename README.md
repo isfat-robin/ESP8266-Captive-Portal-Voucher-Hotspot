@@ -72,11 +72,41 @@ FAMHOTSPOT (ESP8266 Captive Portal & Voucher Hotspot) is a smart captive portal 
 | Item | Requirement |
 |---|---|
 | Board | NodeMCU 1.0 **ESP-12E** (ESP8266) with **4 MB flash** (ESP-12F/12S 4 MB boards normally work; 1 MB/2 MB boards are too small) |
-| USB cable | USB **data** cable (not charge-only); CP210x or CH340 driver on Windows |
+| USB cable | USB **data** cable (not charge-only); CP210x or CH340 driver on Windows (or run `drivers\install-drivers.bat`) |
 | Power | Stable 5 V / ≥ 1 A USB supply (brown-outs during Wi-Fi TX cause reboots) |
 | Router | 2.4 GHz Wi-Fi with internet access, WPA2 recommended |
 
 > ESP8266 is a **2.4 GHz, single-radio** device: the hotspot shares the channel with the router link and typical NAT throughput is a few Mbps. That is normal for ESP8266 and fine for a small hotspot / hotspot billing demo.
+
+---
+
+## USB-serial drivers (CH340 + CP210x)
+
+If Windows or Linux does not show a COM / serial port for your board, run the one-click driver installer - it handles **both** common USB-UART chips, so you do not need to check which chip your NodeMCU uses.
+
+| Platform | Command | What it does |
+|---|---|---|
+| **Windows** 10 (1803+) / 11 | double-click [`drivers\install-drivers.bat`](drivers/install-drivers.bat) | Self-elevates, downloads the official WCH CH340/CH341 and Silicon Labs CP210x drivers, verifies their signatures and installs both silently with `pnputil`. |
+| **Linux** | `sudo ./drivers/install-drivers.sh` | Loads the built-in `ch341` + `cp210x` kernel modules, installs udev rules, adds you to `dialout` and reloads udev. |
+| **Android** | nothing to install | USB-OTG serial support is already built into the Android flasher. |
+
+Windows quick run from a terminal (from the repository root):
+
+```bat
+drivers\install-drivers.bat
+```
+
+Linux quick run from a clone of this repository:
+
+```bash
+chmod +x drivers/install-drivers.sh
+sudo ./drivers/install-drivers.sh
+```
+
+> **Windows:** no reboot is normally needed - just unplug and reconnect the board, then check **Device Manager -> Ports (COM & LPT)**.  
+> **Linux:** log out and log back in (or run `newgrp dialout`) if the script added you to the group, then replug the board.
+
+Full guide, manual download links, verification commands and troubleshooting: **[drivers/README.md](drivers/README.md)**.
 
 ---
 
@@ -107,7 +137,7 @@ c1461ef379a49125ed3cef87a9b8b96ed6ea3ad18468c99313361e2df855d59d  firmware.bin
 Use the **ESP8266-Flasher Portable** app (v1.1.0) — no Python or PlatformIO needed.
 
 1. Download **[`ESP8266-Flasher-Portable.exe`](https://github.com/isfat-robin/ESP8266-Flasher/releases/latest/download/ESP8266-Flasher-Portable.exe)** from [ESP8266-Flasher Releases](https://github.com/isfat-robin/ESP8266-Flasher/releases/latest).
-2. Install the board's USB-serial driver once if Windows does not show a COM port (**CP210x** or **CH340**).
+2. Install the board's USB-serial driver once if Windows does not show a COM port (**CP210x** or **CH340**) - easiest: double-click [`drivers\install-drivers.bat`](drivers/install-drivers.bat) to install both automatically. See [drivers/README.md](drivers/README.md).
 3. Connect the NodeMCU board with a USB data cable and double-click `ESP8266-Flasher-Portable.exe`.
 4. Click **Select BIN File** and choose **`FAMHOTSPOT-NodeMCU-4MB-full.bin`** (leave the firmware address at `0x000000`). This single file writes firmware + LittleFS together.
    - Alternatively choose `firmware.bin` and `littlefs.bin` as separate files (addresses `0x000000` and `0x300000`), or choose the project folder to build from source.
@@ -130,6 +160,8 @@ chmod +x ESP8266-Flasher install.sh
 ```
 
 In the app click **Select BIN File**, pick `FAMHOTSPOT-NodeMCU-4MB-full.bin` (firmware address `0x000000`), select the serial port, leave baud on **Auto** and press **FLASH**. Full guide: [ESP8266-Flasher Linux docs](https://github.com/isfat-robin/ESP8266-Flasher/blob/main/linux/README.md).
+
+> **No `/dev/ttyUSB0`?** From a clone of this repository run `sudo ./drivers/install-drivers.sh` to load the `ch341` + `cp210x` modules, install udev rules and add your user to `dialout` - see [drivers/README.md](drivers/README.md).
 
 ### Method 3 — Android (USB-OTG)
 
@@ -249,6 +281,10 @@ ESP8266-Captive-Portal-Voucher-Hotspot/
 │   ├── sync_gzip_assets.py     deterministic .html.gz pre-build sync
 │   ├── reset_after_upload.py   post-upload RTS/DTR reset
 │   └── make_full_bin.py        merged 4 MB flash-image builder
+├── drivers/
+│   ├── install-drivers.bat     Windows one-click installer (CH340 + CP210x)
+│   ├── install-drivers.sh      Linux module + udev + permission setup
+│   └── README.md               driver installation, verification & troubleshooting
 ├── assets/                     README download-button SVGs
 ├── screenshots/                portal, voucher print and admin screenshots
 ├── LICENSE                     MIT License
@@ -283,7 +319,7 @@ Use **Admin → Settings → Download Backup** to save everything as one JSON fi
 
 | Problem | Fix |
 |---|---|
-| Board not detected / no COM port | Use a USB **data** cable; install CP210x or CH340 driver; press Refresh; close serial monitors |
+| Board not detected / no COM port | Use a USB **data** cable; run `drivers\install-drivers.bat` (Windows) or `sudo ./drivers/install-drivers.sh` (Linux) to install CP210x + CH340 automatically; press Refresh; close serial monitors |
 | `Failed to connect` / `Timed out waiting for packet header` | Hold **FLASH/BOOT (GPIO0)**, tap **RST**, release FLASH when upload starts; try 115200 baud; try another USB port/cable |
 | Board reboots or Wi-Fi drops | Use a stable 5 V / ≥ 1 A supply; check the router is **2.4 GHz** (ESP8266 cannot join 5 GHz-only SSIDs) |
 | Cannot open admin page on router LAN | Check the board's STA IP in the router/Admin dashboard; ensure the PC is on the same LAN; `http://192.168.4.1/admin` works from the hotspot |
