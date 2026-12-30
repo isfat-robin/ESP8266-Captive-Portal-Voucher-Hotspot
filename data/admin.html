@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAM HOTSPOT — Admin</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy-dark:#0a0f1e;--navy:#0F172A;--navy-mid:#1E293B;--navy-light:#334155;--cyan:#06B6D4;--cyan-glow:#22d3ee;--cyan-subtle:rgba(6,182,212,0.15);--white:#F8FAFC;--gray:#94A3B8;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--radius:16px;--radius-sm:10px}
+html{font-size:16px}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--navy-dark);color:var(--white);min-height:100vh}
+.container{width:100%;max-width:1040px;margin:0 auto;padding:16px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--navy-light);margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.header h1{font-size:1.3rem;font-weight:700}
+.header h1 span{color:var(--cyan)}
+.badge{background:var(--cyan-subtle);color:var(--cyan);font-size:0.7rem;padding:4px 10px;border-radius:20px;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:9px 13px;background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius-sm);color:var(--gray);font-size:0.78rem;font-weight:600;cursor:pointer;transition:all .2s;user-select:none}
+.tab:hover{border-color:var(--cyan);color:var(--white)}
+.tab.active{background:var(--cyan);color:var(--navy-dark);border-color:var(--cyan)}
+.tab.disabled{opacity:.32;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h3{font-size:0.78rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray);margin-bottom:14px}
+.subhead{font-size:0.72rem;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin:14px 0 8px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--navy);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:12px 10px;text-align:center;min-width:0}
+.stat .v{font-size:1.2rem;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .v.ok{color:var(--green)}.stat .v.no{color:var(--red)}.stat .v.warn{color:var(--amber)}
+.stat .l{font-size:0.64rem;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:0.78rem}
+th{text-align:left;color:var(--gray);font-size:0.66rem;text-transform:uppercase;letter-spacing:1px;padding:8px 6px;border-bottom:1px solid var(--navy-light);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid rgba(51,65,85,0.4);font-variant-numeric:tabular-nums;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.66rem;font-weight:600;white-space:nowrap}
+.pill.ok{background:rgba(16,185,129,0.15);color:var(--green)}
+.pill.no{background:rgba(239,68,68,0.15);color:var(--red)}
+.pill.warn{background:rgba(245,158,11,0.15);color:var(--amber)}
+.pill.info{background:var(--cyan-subtle);color:var(--cyan)}
+.pill.live{background:rgba(6,182,212,0.16);color:var(--cyan-glow);border:1px solid rgba(6,182,212,0.45);padding:1px 7px;font-size:0.62rem;line-height:1.5;letter-spacing:.3px}
+.pill.live .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green);margin-right:4px;vertical-align:middle}
+#voucherTable tbody tr.row-live td{background:rgba(6,182,212,0.07)}
+#voucherTable tbody tr.row-live td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+.btn{padding:10px 18px;background:linear-gradient(135deg,var(--cyan),#0891b2);border:none;border-radius:var(--radius-sm);color:var(--navy-dark);font-size:0.82rem;font-weight:700;cursor:pointer;transition:transform .15s;display:inline-block}
+.btn:hover{transform:scale(1.03)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.sm{padding:6px 11px;font-size:0.7rem}
+.btn.danger{background:linear-gradient(135deg,var(--red),#b91c1c);color:#fff}
+.btn.ok{background:linear-gradient(135deg,var(--green,#10B981),#047857);color:#fff}
+.btn.warn{background:linear-gradient(135deg,var(--amber),#b45309);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--navy-light);color:var(--gray)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+input,select,textarea{width:100%;padding:10px 13px;background:var(--navy);border:2px solid var(--navy-light);border-radius:var(--radius-sm);color:var(--white);font-size:0.84rem;outline:none;transition:border-color .2s;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+textarea{resize:vertical;min-height:64px}
+input[type=checkbox]{width:auto;padding:0;accent-color:var(--cyan);transform:scale(1.15);cursor:pointer}
+label{display:block;font-size:0.7rem;color:var(--gray);margin:11px 0 5px;text-transform:uppercase;letter-spacing:1px}
+label.chk{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:0.82rem;color:var(--white);margin:10px 0;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:140px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.toolbar>*{flex:0 0 auto}
+.msg{margin-top:12px;padding:10px 14px;border-radius:var(--radius-sm);font-size:0.78rem;display:none}
+.msg:empty{display:none}
+.msg.ok{display:block;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.msg.err{display:block;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:var(--red)}
+.note{margin-top:10px;padding:10px 13px;border-radius:var(--radius-sm);font-size:0.74rem;line-height:1.5;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--amber)}
+.info{margin-bottom:12px;padding:10px 13px;border-radius:var(--radius-sm);font-size:0.74rem;line-height:1.5;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.25);color:var(--gray)}
+.info b{color:var(--white)}
+.hint{font-size:0.7rem;color:var(--gray);margin-top:5px;line-height:1.45}
+.login-wrap{max-width:360px;margin:60px auto;text-align:center}
+.login-wrap .logo{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0891b2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+.mono{font-family:'Courier New',monospace}
+.code-chip{display:inline-block;background:var(--navy);border:1px solid var(--navy-light);border-radius:6px;padding:3px 8px;font-family:'Courier New',monospace;font-size:0.76rem;color:var(--cyan-glow)}
+.gen-codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.gen-codes .gc{display:inline-flex;flex-direction:column;align-items:center;background:var(--navy);border:1px solid var(--navy-light);border-radius:8px;padding:5px 9px}
+.gen-codes .gc small{font-size:0.58rem;color:var(--gray);margin-top:2px}
+.bar{background:var(--navy);border:1px solid var(--navy-light);border-radius:8px;height:14px;overflow:hidden}
+.bar>div{height:100%;background:var(--cyan);transition:width .4s}
+.search{max-width:280px}
+.pkg-row{background:var(--navy);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1.15fr 0.55fr 1.2fr 1.3fr auto;gap:8px;align-items:end}
+.pkg-row label{margin-top:0;font-size:0.62rem}
+.ttl-cell{display:flex;gap:6px}
+.ttl-cell input{flex:1;min-width:0}
+.ttl-cell select{width:auto;flex:0 0 auto;padding-left:8px;padding-right:8px}
+.readonly{opacity:.75;cursor:not-allowed}
+@media(max-width:820px){.pkg-row{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.container{padding:10px}.header h1{font-size:1.05rem}table{font-size:0.7rem}th,td{padding:6px 4px}.pkg-row{grid-template-columns:1fr}}
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:8px;max-width:min(340px,90vw)}
+.toast{padding:11px 15px;border-radius:var(--radius-sm);font-size:0.78rem;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.4);animation:tin .2s ease}
+.toast.ok{background:#064e3b;border:1px solid var(--green);color:#d1fae5}
+.toast.err{background:#7f1d1d;border:1px solid var(--red);color:#fee2e2}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.code-chip.admn{color:var(--amber);border-color:var(--amber)}
+.detail-row td{background:var(--navy);font-size:0.72rem;color:var(--gray);line-height:1.6}
+.detail-row b{color:var(--white)}
+.modal-mask{position:fixed;inset:0;background:rgba(5,10,20,.72);z-index:400;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-mask.open{display:flex}
+.modal-card{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.modal-card h3{font-size:0.82rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--cyan);margin-bottom:10px}
+.modal-card .client-meta{font-size:0.74rem;color:var(--gray);line-height:1.6;margin-bottom:10px;word-break:break-all}
+.modal-card .client-meta b{color:var(--white)}
+.modal-card .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="container">
+
+  <!-- ============ LOGIN ============ -->
+  <div id="loginView" style="display:none">
+    <div class="login-wrap">
+      <div class="logo">&#9889;</div>
+      <h1 style="margin-bottom:4px">FAM <span style="color:var(--cyan)">HOTSPOT</span></h1>
+      <p style="color:var(--gray);font-size:0.8rem;margin-bottom:24px" data-i18n="login_sub">Administrator Login</p>
+      <div class="card" style="text-align:left">
+        <label data-i18n="password">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter admin password" data-i18n-ph="login_ph" autocomplete="current-password">
+        <div style="margin-top:16px"><button class="btn" style="width:100%" onclick="doLogin()" data-i18n="sign_in">Sign In</button></div>
+        <div class="msg" id="loginError"></div>
+      </div>
+      <p style="color:var(--gray);font-size:0.7rem;margin-top:16px"><span data-i18n="default_pw">Default password:</span> <span class="code-chip">admin</span> — <span data-i18n="change_after">change it after first login.</span></p>
+      <p style="margin-top:10px" id="loginPortalLink"><a href="/portal" style="color:var(--gray);font-size:0.72rem">&#8592; <span data-i18n="customer_portal">Customer Portal</span></a></p>
+    </div>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="dashView" style="display:none">
+    <div class="header">
+      <h1>FAM <span>HOTSPOT</span> <span class="badge">ADMIN</span></h1>
+      <div style="display:flex;gap:8px">
+        <a class="btn ghost sm" id="dashPortalBtn" href="/portal" target="_blank" style="text-decoration:none">&#128279; <span data-i18n="btn_portal">Portal</span></a>
+        <button class="btn ghost sm" id="refreshBtn" onclick="refreshAll(true)">&#8635; <span data-i18n="btn_refresh">Refresh</span></button>
+        <button class="btn ghost sm" onclick="doLogout()" data-i18n="btn_logout">Logout</button>
+      </div>
+    </div>
+
+    <div id="modeBanner" class="info" style="display:none"><b data-i18n="pw_mode_title">WPA2 Password Mode</b> — <span data-i18n="pw_mode_banner">Voucher system is OFF. Customers join the hotspot with the WiFi password and stay blocked until you press Authorize on the Clients tab. Press Disconnect to deny/stop a client. To re-enable vouchers, packages and the captive portal, switch to Open Network (voucher mode) in Network → My Hotspot Settings.</span></div>
+
+    <div class="tabs">
+      <div class="tab active" data-panel="dashboard" onclick="showPanel(this)">&#128202; <span data-i18n="tab_dashboard">Dashboard</span></div>
+      <div class="tab" data-panel="vouchers" onclick="showPanel(this)">&#127915; <span data-i18n="tab_vouchers">Vouchers</span></div>
+      <div class="tab" data-panel="packages" onclick="showPanel(this)">&#128230; <span data-i18n="tab_packages">Packages</span></div>
+      <div class="tab" data-panel="clients" onclick="showPanel(this)">&#128225; <span data-i18n="tab_clients">Clients</span></div>
+      <div class="tab" data-panel="macs" onclick="showPanel(this)">&#128683; <span data-i18n="tab_macs">MACs</span></div>
+      <div class="tab" data-panel="payment" onclick="showPanel(this)">&#128179; <span data-i18n="tab_payment">Payment</span></div>
+      <div class="tab" data-panel="network" onclick="showPanel(this)">&#127760; <span data-i18n="tab_network">Network</span></div>
+      <div class="tab" data-panel="portal" onclick="showPanel(this)">&#127912; <span data-i18n="tab_portal">Captive Portal</span></div>
+      <div class="tab" data-panel="settings" onclick="showPanel(this)">&#9881;&#65039; <span data-i18n="tab_settings">Settings</span></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="card">
+        <h3 data-i18n="sys_overview">System Overview</h3>
+        <div class="stats" id="sysStats"></div>
+      </div>
+      <div class="card" id="voucherCard">
+        <h3 data-i18n="voucher_usage">Voucher Usage</h3>
+        <div class="stats" id="voucherStats"></div>
+        <div id="topPackages" style="margin-top:14px;overflow-x:auto"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="fw_diag">Firmware &amp; Diagnostics</h3>
+        <div class="stats" id="diagStats"></div>
+        <div id="diagTable" style="margin-top:14px;overflow-x:auto"></div>
+      </div>
+    </div>
+
+    <!-- Vouchers -->
+    <div class="panel" id="panel-vouchers">
+      <div class="card">
+        <h3 data-i18n="gen_vouchers">Generate Vouchers</h3>
+        <div class="row">
+          <div>
+            <label data-i18n="package_lbl">Package</label>
+            <select id="genPackage"></select>
+          </div>
+          <div>
+            <label data-i18n="count_lbl">Count (1-50)</label>
+            <input type="number" id="genCount" value="5" min="1" max="50">
+          </div>
+          <div>
+            <label data-i18n="duration_lbl">Custom duration</label>
+            <select id="genTtlMode" onchange="updateGenTtl()">
+              <option value="inherit" data-i18n="ttl_inherit">Package TTL (default)</option>
+              <option value="custom" data-i18n="ttl_custom">Custom duration</option>
+              <option value="unlimited" data-i18n="ttl_unlimited_opt">Unlimited (never expires)</option>
+            </select>
+            <div id="genTtlWrap" class="ttl-cell" style="display:none;margin-top:6px">
+              <input type="number" id="genTtl" value="60" min="1">
+              <select id="genTtlUnit" onchange="updateGenTtl()">
+                <option value="minutes" data-i18n="minutes">Minutes</option>
+                <option value="days" data-i18n="days">Days</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label data-i18n="validity_lbl">Validity (days)</label>
+            <input type="number" id="genValid" value="0" min="0" max="255" placeholder="0 = never expires">
+          </div>
+        </div>
+        <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+          <button class="btn" onclick="generateVouchers()" data-i18n="gen_btn">Generate</button>
+          <button class="btn ghost sm" onclick="setGenCount(10)">10</button>
+          <button class="btn ghost sm" onclick="setGenCount(20)">20</button>
+          <button class="btn ghost sm" onclick="setGenCount(50)">50</button>
+        </div>
+        <p class="hint" data-i18n="gen_hint">Custom duration can be minutes (up to 32767) or days (up to 3650), or Unlimited (never expires). Package TTL uses the selected package's duration. Validity (days) is counted from creation; 0 means the voucher never expires until used. Voucher validity/expiry needs a synchronized clock (NTP via the upstream router).</p>
+        <div class="msg" id="genMsg"></div>
+        <div class="gen-codes" id="genCodes"></div>
+        <div class="toolbar" id="genTools" style="display:none;margin-top:12px;margin-bottom:0">
+          <button class="btn ghost sm" onclick="copyGenerated()">&#128203; <span data-i18n="copy_codes">Copy Codes</span></button>
+          <button class="btn ghost sm" onclick="exportGeneratedCsv()">&#11015;&#65039; <span data-i18n="export_csv">Export CSV</span></button>
+          <button class="btn ghost sm" onclick="printGenerated()">&#128424;&#65039; <span data-i18n="print">Print</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="voucher_list">Voucher List</h3>
+        <div class="toolbar">
+          <div style="min-width:150px">
+            <label data-i18n="status_filter">Status filter</label>
+            <select id="voucherFilter" onchange="loadVouchers()">
+              <option value="all" data-i18n="all">All</option>
+              <option value="active" data-i18n="f_active">Active (unused)</option>
+              <option value="used" data-i18n="f_used">Used</option>
+              <option value="suspended" data-i18n="f_suspended">Suspended</option>
+              <option value="expired" data-i18n="f_expired">Expired</option>
+            </select>
+          </div>
+          <div style="min-width:200px">
+            <label data-i18n="search">Search</label>
+            <input type="text" id="voucherSearch" class="search" placeholder="Code, package, IP, MAC..." data-i18n-ph="search_ph_v" oninput="filterVoucherRows()">
+          </div>
+          <button class="btn ghost sm" onclick="loadVouchers()">&#8635; <span data-i18n="reload">Reload</span></button>
+          <button class="btn ghost sm" onclick="exportVouchersCsv()">&#11015;&#65039; <span data-i18n="export_csv">Export CSV</span></button>
+          <button class="btn ghost sm" onclick="printVouchers()">&#128424;&#65039; <span data-i18n="print">Print</span></button>
+        </div>
+        <div id="voucherCount" class="hint" style="margin-bottom:8px"></div>
+        <div style="overflow-x:auto">
+          <table id="voucherTable">
+            <thead><tr><th data-i18n="th_id">ID</th><th data-i18n="th_code">Code</th><th data-i18n="th_package">Package</th><th data-i18n="th_price">Price</th><th data-i18n="th_duration">Duration</th><th data-i18n="th_status">Status</th><th data-i18n="th_expires">Expires</th><th data-i18n="th_created">Created (Dhaka)</th><th data-i18n="th_used_by">Used by</th><th data-i18n="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Packages -->
+    <div class="panel" id="panel-packages">
+      <div class="card">
+        <h3 data-i18n="internet_packages">Internet Packages</h3>
+        <div id="packageEditor"></div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="savePackages()" data-i18n="save_packages">Save Packages</button>
+          <button class="btn ghost" onclick="addPackageRow()" data-i18n="add_package">+ Add Package</button>
+        </div>
+        <div class="msg" id="pkgMsg"></div>
+        <div id="pkgErr" style="display:none;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm);font-size:0.78rem;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:var(--amber)"></div>
+        <p class="hint" data-i18n="pkg_hint">Name max 31 bytes, TTL 0 (Unlimited) or up to 5,256,000 minutes (10 years) — use Days for multi-day packages, price 1–65535 ৳. Description max 39 bytes and instructions max 63 bytes (Bengali letters use 3 bytes each) appear on the customer portal. Avoid quotes (") and backslashes. Existing vouchers keep their package id.</p>
+      </div>
+    </div>
+
+    <!-- Clients -->
+    <div class="panel" id="panel-clients">
+      <div class="card">
+        <h3 data-i18n="connected_clients">Connected Clients</h3>
+        <div class="toolbar">
+          <div style="min-width:200px">
+            <label data-i18n="search">Search</label>
+            <input type="text" id="clientSearch" class="search" placeholder="Device, MAC, IP, voucher, package..." data-i18n-ph="search_ph_c" oninput="renderClients()">
+          </div>
+          <div style="min-width:150px">
+            <label data-i18n="filter_lbl">Filter</label>
+            <select id="clientFilter" onchange="renderClients()">
+              <option value="all" data-i18n="f_all_clients">All clients</option>
+              <option value="auth" data-i18n="f_auth">Authenticated</option>
+              <option value="unauth" data-i18n="f_unauth">Not authenticated</option>
+              <option value="blocked" data-i18n="f_blocked">Blocked</option>
+            </select>
+          </div>
+          <button class="btn ghost sm" onclick="loadClients()">&#8635; <span data-i18n="reload">Reload</span></button>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="clientTable">
+            <thead><tr><th data-i18n="th_device">Device</th><th data-i18n="th_mac">MAC</th><th data-i18n="th_ip">IP</th><th data-i18n="th_auth">Auth</th><th data-i18n="th_voucher">Voucher</th><th data-i18n="th_package">Package</th><th data-i18n="th_connected">Connected (Dhaka)</th><th data-i18n="th_remaining">Remaining</th><th data-i18n="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="live_sessions">Live Sessions</h3>
+        <p class="hint" style="margin-top:0;margin-bottom:8px" data-i18n="live_sessions_hint">Only active sessions are listed; ended/expired sessions are removed automatically by the 30 s expiry sweep.</p>
+        <div style="overflow-x:auto">
+          <table id="sessionTable">
+            <thead><tr><th data-i18n="th_ip">IP</th><th data-i18n="th_mac">MAC</th><th data-i18n="th_package">Package</th><th data-i18n="th_voucher">Voucher</th><th data-i18n="th_started">Started (Dhaka)</th><th data-i18n="th_expires_d">Expires (Dhaka)</th><th data-i18n="th_remaining">Remaining</th><th data-i18n="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="recent_clients">Recent Clients (history)</h3>
+        <div class="toolbar">
+          <div style="min-width:200px">
+            <label data-i18n="search">Search</label>
+            <input type="text" id="historySearch" class="search" placeholder="Filter by MAC..." data-i18n-ph="history_ph" oninput="renderHistory()">
+          </div>
+        </div>
+        <p class="hint" style="margin-top:0;margin-bottom:8px" data-i18n="history_hint">Bounded list (16 entries) of devices that have connected — survives reboots.</p>
+        <div style="overflow-x:auto">
+          <table id="historyTable">
+            <thead><tr><th data-i18n="th_mac">MAC</th><th data-i18n="th_first_seen">First seen (Dhaka)</th><th data-i18n="th_last_seen">Last seen (Dhaka)</th><th data-i18n="th_connects">Connects</th><th data-i18n="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAC Management -->
+    <div class="panel" id="panel-macs">
+      <div class="card">
+        <h3>&#128683; <span data-i18n="blocked_macs">Blocked MAC Addresses</span></h3>
+        <p class="hint" style="margin-top:0" data-i18n="macs_hint">Blocked devices are denied internet access by the DNS/DHCP access-control layer and cannot use vouchers while blocked.</p>
+        <div class="toolbar" style="margin-top:10px">
+          <div style="min-width:190px;flex:1 1 190px">
+            <label data-i18n="mac_lbl">MAC address (AA:BB:CC:DD:EE:FF)</label>
+            <input type="text" id="blockMacInput" class="mono" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17">
+          </div>
+          <button class="btn danger" onclick="blockMacInput()" data-i18n="block_mac">Block MAC</button>
+          <button class="btn ghost sm" onclick="loadBlocked()">&#8635; <span data-i18n="reload">Reload</span></button>
+        </div>
+        <div class="msg" id="macMsg"></div>
+        <div style="overflow-x:auto;margin-top:10px">
+          <table id="blockedTable">
+            <thead><tr><th data-i18n="th_index">#</th><th data-i18n="th_mac_addr">MAC Address</th><th data-i18n="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment -->
+    <div class="panel" id="panel-payment">
+      <div class="card">
+        <h3 data-i18n="payment_settings">Payment Settings</h3>
+        <div class="row">
+          <div>
+            <label data-i18n="bkash_num">bKash Number</label>
+            <input type="text" id="payBkash" maxlength="95">
+            <label data-i18n="bkash_inst">bKash Instructions</label>
+            <textarea id="payBkashInst" rows="2" maxlength="191"></textarea>
+          </div>
+          <div>
+            <label data-i18n="nagad_num">Nagad Number</label>
+            <input type="text" id="payNagad" maxlength="95">
+            <label data-i18n="nagad_inst">Nagad Instructions</label>
+            <textarea id="payNagadInst" rows="2" maxlength="191"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label data-i18n="whatsapp_lbl">WhatsApp Contact</label>
+            <input type="text" id="payWhatsapp" maxlength="95" placeholder="+8801700000000">
+            <p class="hint" data-i18n="whatsapp_hint">Used for the "Contact Support on WhatsApp" button on the customer portal (opens wa.me with a prefilled message).</p>
+          </div>
+          <div>
+            <label data-i18n="pay_ref_lbl">Payment Reference Instructions</label>
+            <textarea id="payReference" rows="2" maxlength="159" placeholder="Send the Transaction ID / screenshot on WhatsApp so the admin can verify the payment." data-i18n-ph="pay_ref_ph"></textarea>
+            <p class="hint" data-i18n="pay_ref_hint">Manual payment only — the system does not verify transactions automatically.</p>
+          </div>
+        </div>
+        <div style="margin-top:16px"><button class="btn" onclick="savePayment()" data-i18n="save_payment">Save Payment Settings</button></div>
+        <div class="msg" id="payMsg"></div>
+      </div>
+    </div>
+
+    <!-- Network -->
+    <div class="panel" id="panel-network">
+      <!-- SECTION 1: My Hotspot (SoftAP) — primary, customer-facing -->
+      <div class="card">
+        <h3>&#128225; <span data-i18n="my_hotspot">My Hotspot Settings</span></h3>
+        <p class="hint" style="margin-top:0;margin-bottom:4px" data-i18n="my_hotspot_hint">This is the WiFi customers connect to. Changing it restarts the hotspot for a few seconds — the internet passthrough (Main Internet below) is NOT affected.</p>
+        <label data-i18n="hotspot_ssid">Hotspot Name (SSID)</label>
+        <input type="text" id="hsSsid" maxlength="31" placeholder="FAMHOTSPOT">
+        <label data-i18n="security_mode">Security Mode</label>
+        <select id="hsOpen">
+          <option value="true" data-i18n="open_opt">Open Network — Voucher mode (no password, captive portal auto-pops)</option>
+          <option value="false" data-i18n="secured_opt">Secured Network (WPA2 password) — Password + Admin approval mode</option>
+        </select>
+        <p class="hint" data-i18n="mode_switch_hint">Open Network = voucher portal on (Vouchers, Packages, Payment, Captive Portal tabs enabled). WPA2 = voucher system off; customers connect with the WiFi password and the admin Authorizes or Disconnects them from the Clients tab.</p>
+        <div id="hsPwWrap" style="display:none">
+          <label data-i18n="hotspot_pw">Hotspot Password (8-31 chars)</label>
+          <input type="password" id="hsPsk" autocomplete="new-password" placeholder="WPA2 password" maxlength="31">
+        </div>
+        <div class="row">
+          <div>
+            <label data-i18n="wifi_channel">WiFi Channel (1-13)</label>
+            <input type="number" id="hsChannel" min="1" max="13" value="1">
+          </div>
+          <div>
+            <label data-i18n="max_clients">Max Clients (1-4)</label>
+            <input type="number" id="hsMax" min="1" max="4" value="4">
+          </div>
+        </div>
+        <p class="hint" data-i18n="hotspot_opts_hint">In STA+AP mode the radio follows the upstream channel; the selected channel applies when the uplink is down (AP-only). 4 clients is the ESP8266 SoftAP limit.</p>
+        <div style="margin-top:14px"><button class="btn" onclick="saveHotspot()">&#128190; <span data-i18n="save_hotspot">Save Hotspot Settings</span></button></div>
+        <div class="msg" id="hsMsg"></div>
+      </div>
+
+      <!-- SECTION 2: Main Internet (STA) -->
+      <div class="card">
+        <h3>&#127760; <span data-i18n="main_internet">Main Internet Router</span></h3>
+        <div class="stats" id="netStats"></div>
+        <label data-i18n="signal_strength">Signal Strength</label>
+        <div class="bar" style="margin-top:4px">
+          <div id="rssiBar" style="width:0%;background:var(--green)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--gray);margin-top:4px">
+          <span data-i18n="poor">Very poor (-90)</span><span data-i18n="excellent">Excellent (-50)</span>
+        </div>
+
+        <label data-i18n="nearby_networks">Nearby Networks</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn ghost" id="scanBtn" onclick="scanNetworks()">&#128269; <span data-i18n="scan_btn">Scan Nearby Networks</span></button>
+          <span id="scanStatus" style="font-size:0.75rem;color:var(--gray)"></span>
+        </div>
+        <select id="scanSelect" style="margin-top:10px" onchange="scanPicked(this)"></select>
+        <label data-i18n="sta_pw_lbl">Password for selected network</label>
+        <input type="password" id="staPsk" autocomplete="new-password" maxlength="63">
+        <label class="chk"><input type="checkbox" id="staStatic" onchange="toggleStaStatic();markNetDirty()"> <span data-i18n="sta_static_lbl">Use static IP for upstream (advanced)</span></label>
+        <div id="staStaticWrap" style="display:none">
+          <div class="row">
+            <div>
+              <label data-i18n="sta_static_ip">Upstream Static IP</label>
+              <input type="text" id="staIp" class="mono" placeholder="192.168.1.50" oninput="markNetDirty()">
+            </div>
+            <div>
+              <label data-i18n="sta_static_gw">Upstream Gateway</label>
+              <input type="text" id="staGw" class="mono" placeholder="192.168.1.1" oninput="markNetDirty()">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label data-i18n="sta_static_mask">Upstream Subnet Mask</label>
+              <input type="text" id="staMask" class="mono" placeholder="255.255.255.0" oninput="markNetDirty()">
+            </div>
+            <div>
+              <label data-i18n="sta_static_dns">Upstream DNS (0.0.0.0 = gateway)</label>
+              <input type="text" id="staDns" class="mono" placeholder="0.0.0.0" oninput="markNetDirty()">
+            </div>
+          </div>
+          <p class="hint" data-i18n="sta_static_hint">Leave DHCP unchecked for most routers. Static values are applied when you press Save &amp; Reconnect.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn ghost" id="testBtn" onclick="testConnection()">&#129514; <span data-i18n="test_btn">Test Connection</span></button>
+          <button class="btn" onclick="saveNetwork()">&#128190; <span data-i18n="save_reconnect">Save &amp; Reconnect</span></button>
+        </div>
+        <p class="hint" style="color:var(--amber);margin-top:12px" data-i18n="sta_warn">&#9888;&#65039; If you save wrong credentials, remote access will be lost until hardware reset. Always test first.</p>
+        <div class="msg" id="netMsg"></div>
+      </div>
+
+      <!-- SECTION 3: ESP physical MAC (needed for router MAC filtering) -->
+      <div class="card">
+        <h3>&#128268; <span data-i18n="mac_info">ESP Physical MAC Address</span></h3>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input type="text" id="espMac" class="mono" readonly value="" aria-label="ESP MAC address" style="flex:1;min-width:180px;font-size:0.95rem;font-weight:700;color:var(--cyan-glow);letter-spacing:0.6px;user-select:all">
+          <button class="btn ghost sm" id="copyEspMacBtn" onclick="copyEspMac()" style="flex:0 0 auto;white-space:nowrap">&#128203; <span data-i18n="copy_mac">Copy MAC</span></button>
+        </div>
+        <p class="hint" data-i18n="mac_filter_hint">If MAC filtering is enabled on your router, add this MAC address to the router's allowed list first — otherwise the ESP cannot connect to the router's WiFi.</p>
+      </div>
+    </div>
+
+    <!-- Captive Portal Settings -->
+    <div class="panel" id="panel-portal">
+      <div class="card">
+        <h3>&#127912; <span data-i18n="portal_settings">Captive Portal Settings</span></h3>
+        <p class="hint" style="margin-top:0" data-i18n="portal_hint">Branding and texts shown to customers on the captive portal. Leave a field empty to hide it (title is required). Text only — avoid quotes, backslashes and control characters.</p>
+        <label data-i18n="pt_title">Portal Title (max 35 chars)</label>
+        <input type="text" id="ptTitle" maxlength="35" placeholder="FAM HOTSPOT">
+        <label data-i18n="pt_subtitle">Subtitle / Tagline (max 63 chars)</label>
+        <input type="text" id="ptSubtitle" maxlength="63" placeholder="Secure Internet Gateway">
+        <label data-i18n="pt_welcome">Welcome Message (max 103 chars)</label>
+        <textarea id="ptWelcome" rows="2" maxlength="103" placeholder="Welcome! Connect to the internet with a voucher code."></textarea>
+        <label data-i18n="pt_support">Support Information (max 83 chars)</label>
+        <textarea id="ptSupport" rows="2" maxlength="83" placeholder="Support: WhatsApp +8801XXXXXXXXX, 9am-11pm"></textarea>
+        <label data-i18n="pt_terms">Terms of Use / Fair Usage (max 139 chars)</label>
+        <textarea id="ptTerms" rows="3" maxlength="139" placeholder="Fair use: one device per voucher. Sharing vouchers may lead to revocation."></textarea>
+        <label data-i18n="pt_free_trial">Free internet trial for payment (minutes, 1–120)</label>
+        <input type="number" id="ptFreeTrialMin" min="1" max="120" step="1" value="5" placeholder="5">
+        <p class="hint" style="margin-top:0" data-i18n="pt_free_trial_hint">Customers can tap a button on the portal to get this many minutes of free internet for bKash/Nagad payment. Each device can use it once per day (resets at Dhaka midnight, only when no package is active); a PAYM-XXXX voucher is generated automatically and suspended when the time ends.</p>
+        <label class="chk" style="margin-top:16px"><input type="checkbox" id="ptCustomEnabled" onchange="updateCustomLinkFields()"> <span data-i18n="pt_custom_enabled">Show a custom link button on the customer portal</span></label>
+        <p class="hint" style="margin-top:0" data-i18n="pt_custom_hint">Check this to show a custom link button and description above "How to Pay" on the customer portal. Uncheck and save to remove it from the portal.</p>
+        <div id="ptCustomFields" style="display:none">
+          <label data-i18n="pt_custom_label">Button name (max 30 chars)</label>
+          <input type="text" id="ptCustomLabel" maxlength="30" placeholder="e.g. Buy voucher from website" data-i18n-ph="pt_custom_label_ph">
+          <label data-i18n="pt_custom_url">Link (https://...)</label>
+          <input type="text" id="ptCustomUrl" maxlength="151" placeholder="https://example.com" data-i18n-ph="pt_custom_url_ph">
+          <label data-i18n="pt_custom_desc">Description (max 49 chars)</label>
+          <textarea id="ptCustomDesc" rows="2" maxlength="49" placeholder="Short description shown under the button" data-i18n-ph="pt_custom_desc_ph"></textarea>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="savePortal()">&#128190; <span data-i18n="save_portal">Save Portal Settings</span></button>
+          <a class="btn ghost" href="/portal" target="_blank" style="text-decoration:none">&#128279; <span data-i18n="preview_portal">Preview Portal</span></a>
+        </div>
+        <div class="msg" id="portalMsg"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <h3>&#9881;&#65039; <span data-i18n="system_settings">System Settings</span></h3>
+        <div class="row">
+          <div>
+            <label class="chk"><input type="checkbox" id="setHotspotEnabled"> <span data-i18n="set_hotspot_enabled">Hotspot enabled (customer WiFi on)</span></label>
+            <label class="chk"><input type="checkbox" id="setAutoConnect"> <span data-i18n="set_auto_connect">Auto-connect to upstream router</span></label>
+            <label data-i18n="language_lbl">Language</label>
+            <select id="setLanguage">
+              <option value="en">English</option>
+              <option value="bn">বাংলা (Bangla)</option>
+            </select>
+            <p class="hint" data-i18n="language_hint">Applies to this admin panel. The customer portal has its own English/Bangla switch (default Bangla).</p>
+            <label data-i18n="clock_policy_lbl">Clock policy when NTP is unavailable</label>
+            <select id="setClockPolicy">
+              <option value="deny" data-i18n="clock_deny_opt">Deny voucher use (safe — never grants extra time)</option>
+              <option value="allow" data-i18n="clock_allow_opt">Allow without clock check (validity/expiry not enforced)</option>
+            </select>
+            <p class="hint" data-i18n="time_hint">Time is stored in UTC and displayed in Asia/Dhaka (UTC+6). NTP runs only when the upstream router connection is up.</p>
+          </div>
+          <div>
+            <label data-i18n="channel_lbl">Hotspot WiFi Channel (1-13)</label>
+            <input type="number" id="setChannel" min="1" max="13">
+            <label data-i18n="max_clients_lbl">Max Hotspot Clients (1-4)</label>
+            <input type="number" id="setMaxClients" min="1" max="4">
+            <label data-i18n="lan_ip_lbl">Hotspot / LAN IP (a.b.c.d)</label>
+            <input type="text" id="setApIp" class="mono" placeholder="192.168.4.1">
+            <label data-i18n="gateway_lbl">Gateway (= hotspot IP)</label>
+            <input type="text" id="setApGw" class="mono readonly" readonly tabindex="-1">
+            <label data-i18n="subnet_lbl">Subnet mask</label>
+            <input type="text" id="setApMask" class="mono" placeholder="255.255.255.0">
+          </div>
+          <div>
+            <label data-i18n="dhcp_start_lbl">DHCP Pool Start (a.b.c.d)</label>
+            <input type="text" id="setDhcpStartIp" class="mono" placeholder="192.168.4.100">
+            <label data-i18n="dhcp_end_lbl">DHCP Pool End (a.b.c.d)</label>
+            <input type="text" id="setDhcpEndIp" class="mono" placeholder="192.168.4.200">
+            <p class="hint" id="setPoolHint">Pool span must be 100 addresses or fewer. Start must be less than end.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="btn ghost sm" onclick="presetLan('public')" title="203.0.113.1 / .100-.200">&#128225; <span data-i18n="preset_public">Public range 203.0.113.x (Android auto-popup)</span></button>
+          <button type="button" class="btn ghost sm" onclick="presetLan('default')" title="192.168.4.1 / .100-.200">&#127968; <span data-i18n="preset_default">Factory default 192.168.4.x</span></button>
+        </div>
+        <p class="hint" data-i18n="preset_hint">Presets only fill the fields above — press Save System Settings to apply and restart the hotspot.</p>
+        <div class="note" id="setLanWarn" style="display:none" data-i18n="lan_private_warn">&#9888;&#65039; Private-range LAN IP (factory default 192.168.4.x): Android captive-portal auto-popup may not appear. For Android to open the portal automatically, set the hotspot IP to the public documentation range 203.0.113.x (e.g. 203.0.113.1, pool .100–.200); otherwise customers may need to open the portal manually.</div>
+        <div class="note" data-i18n="settings_note">&#9888;&#65039; Changing channel, max clients, DHCP pool, subnet or hotspot IP restarts the hotspot after this reply is sent. The factory-default hotspot subnet is 192.168.4.x; for Android captive-portal auto-popup use the public range 203.0.113.x (e.g. 203.0.113.1). If you change the hotspot IP, this admin page will disconnect — reconnect to the new gateway IP. Disabling the hotspot disconnects all customers; if the upstream router is not connected, the hotspot is automatically re-enabled after 30 s so you are not locked out. Upstream (STA) static IP is configured in the Network tab.</div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="saveSettings()">&#128190; <span data-i18n="save_settings">Save System Settings</span></button>
+          <button class="btn ghost sm" onclick="loadSettings()">&#8635; <span data-i18n="reload">Reload</span></button>
+        </div>
+        <div class="msg" id="settingsMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3>&#128190; <span data-i18n="storage_mgmt">Storage Management</span></h3>
+        <div id="storageSummary" class="hint" style="margin-bottom:8px"></div>
+        <div class="bar" style="margin-bottom:12px"><div id="storageBar" style="width:0%"></div></div>
+        <div style="overflow-x:auto">
+          <table id="storageTable">
+            <thead><tr><th data-i18n="th_file">File</th><th data-i18n="th_size">Size</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn ghost sm" onclick="loadStorage()">&#8635; <span data-i18n="btn_refresh">Refresh</span></button>
+          <button class="btn warn sm" onclick="cleanupStorage()">&#129529; <span data-i18n="cleanup_temp">Cleanup Temp Files</span></button>
+        </div>
+        <div class="msg" id="storageMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="change_pw">Change Admin Password</h3>
+        <label data-i18n="new_pw_lbl">New Password (min 4 chars)</label>
+        <input type="password" id="newPassword" autocomplete="new-password" maxlength="63">
+        <label data-i18n="confirm_pw_lbl" style="margin-top:10px">Confirm New Password</label>
+        <input type="password" id="confirmPassword" autocomplete="new-password" maxlength="63" onkeydown="if(event.key==='Enter')changePassword()">
+        <div style="margin-top:14px"><button class="btn" onclick="changePassword()" data-i18n="change_pw_btn">Change Password</button></div>
+        <div class="msg" id="pwMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="backup_restore">Backup &amp; Restore</h3>
+        <p class="hint" style="margin-top:0;margin-bottom:14px" data-i18n="backup_hint">Download all configuration (network, hotspot, packages, vouchers, payments, portal texts, admin) as one JSON file, or restore from a previous backup. Restoring reboots the device.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="downloadBackup()">&#11015;&#65039; <span data-i18n="download_backup">Download Backup</span></button>
+          <label class="btn ghost" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:0.82rem;margin:0">&#11014;&#65039; <span data-i18n="restore_backup">Restore Backup</span><input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(this)"></label>
+        </div>
+        <div class="msg" id="backupMsg"></div>
+      </div>
+
+      <div class="card" style="border-color:var(--red)">
+        <h3>&#9889; <span data-i18n="device_control">Device Control</span></h3>
+        <p class="hint" style="margin-top:0;margin-bottom:12px" data-i18n="reboot_hint">Reboot the device without changing any settings. Connected customers and this admin page disconnect briefly.</p>
+        <div><button class="btn warn" id="btnReboot" onclick="rebootDevice()">&#128260; <span data-i18n="reboot_btn">Reboot Device</span></button></div>
+        <div class="msg" id="sysMsg"></div>
+        <div style="border-top:1px solid var(--navy-light);margin:16px 0 14px"></div>
+        <p class="hint" style="margin-top:0;margin-bottom:12px" data-i18n="reset_hint">Factory Reset deletes ALL configuration (hotspot/network settings, packages, vouchers, payments, portal texts, admin password, sessions and client history) and reboots. The hotspot returns to 192.168.4.1 with admin password "admin".</p>
+        <div><button class="btn danger" id="btnFactoryReset" onclick="factoryResetDevice()">&#9888;&#65039; <span data-i18n="factory_reset_btn">Factory Reset (Delete All Config)</span></button></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="device_log">Device Log</h3>
+        <p class="hint" style="margin-top:0;margin-bottom:8px" data-i18n="log_hint">Last device events (ring buffer, survives until reboot).</p>
+        <div id="logBox" style="background:var(--navy);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:10px;max-height:220px;overflow-y:auto;font-family:'Courier New',monospace;font-size:0.72rem;color:var(--gray);white-space:pre-wrap"></div>
+        <div style="margin-top:10px"><button class="btn ghost sm" onclick="loadLog()">&#8635; <span data-i18n="refresh_log">Refresh Log</span></button></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Client modal: pick a package, generate an ADMN-XXXX voucher and connect -->
+<div class="modal-mask" id="addClientModal" onclick="if(event.target===this)closeAddClient()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addClientTitle">
+    <h3 id="addClientTitle" data-i18n="add_client_title">Add Client (Admin Voucher)</h3>
+    <div class="client-meta" id="addClientMeta"></div>
+    <label data-i18n="package_lbl">Package</label>
+    <select id="addClientPackage"></select>
+    <p class="hint" data-i18n="add_client_hint">Creates an ADMN-XXXX voucher for the selected package, assigns it to this device and connects it immediately.</p>
+    <div class="msg" id="addClientMsg"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeAddClient()" data-i18n="cancel">Cancel</button>
+      <button class="btn ok" id="addClientConfirm" onclick="confirmAddClient()" data-i18n="add_client_btn">Add &amp; Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let adminToken=null;
+let packagesCache=[];
+let vouchersCache=[];
+let lastGenerated=[];
+let clientsCache=[];
+let sessionsCache=[];
+let historyCache=[];
+let blockedCache=[];
+let clientDetailsOpen={};
+let addClientTarget=null;
+let addClientBusy=false;
+let curLang='en';
+let lastStatus=null;
+let lastReport=null;
+let lastNet=null;
+let voucherMeta={loaded:false,total:0,clock_valid:true};
+let netFormDirty=false;
+let refreshBusy=false;
+let genTtlModePrev='inherit';
+let packageEditorDirty=false;
+let passwordMode=false;
+let livePollBusy=false;
+let uptimeBase=null,uptimeAt=0,clockBase=null,clockAt=0;
+const liveDirty={payment:false,portal:false,settings:false};
+const _loading={};
+
+// ------------------------------------------------------------- language ----
+// UI translations (English / Bangla). The selected language is persisted in
+// /config/network.json via POST /admin/api/settings (language=en|bn) and
+// controls this admin panel. The customer portal has its own footer switch
+// (default Bangla) stored in the browser's localStorage.
+const TR={
+ en:{},
+ bn:{
+  "login_sub":"অ্যাডমিন লগইন","password":"পাসওয়ার্ড","login_ph":"অ্যাডমিন পাসওয়ার্ড দিন","sign_in":"সাইন ইন",
+  "default_pw":"ডিফল্ট পাসওয়ার্ড:","change_after":"প্রথম লগইনের পর পরিবর্তন করুন।","customer_portal":"কাস্টমার পোর্টাল",
+  "btn_portal":"পোর্টাল","btn_refresh":"রিফ্রেশ","btn_logout":"লগআউট",
+  "tab_dashboard":"ড্যাশবোর্ড","tab_vouchers":"ভাউচার","tab_packages":"প্যাকেজ","tab_clients":"ক্লায়েন্ট","tab_macs":"ম্যাক",
+  "tab_payment":"পেমেন্ট","tab_network":"নেটওয়ার্ক","tab_portal":"ক্যাপটিভ পোর্টাল","tab_settings":"সেটিংস",
+  "reload":"রিলোড","search":"খুঁজুন","all":"সব","actions":"অ্যাকশন","unlimited":"আনলিমিটেড","expired_l":"মেয়াদোত্তীর্ণ",
+  "never":"কখনো না","days":"দিন","minutes":"মিনিট","day":"দিন","days_pl":"দিন","hour":"ঘণ্টা","hours":"ঘণ্টা","min":"মিনিট",
+  "session_expired":"সেশনের মেয়াদ শেষ — আবার সাইন ইন করুন","refreshed":"রিফ্রেশ হয়েছে",
+  "sys_overview":"সিস্টেম ওভারভিউ","voucher_usage":"ভাউচার ব্যবহার","fw_diag":"ফার্মওয়্যার ও ডায়াগনস্টিকস",
+  "st_internet":"ইন্টারনেট","st_on":"সংযুক্ত","st_off":"অফলাইন","st_upstream":"আপস্ট্রিম রাউটার","st_disconnected":"বিচ্ছিন্ন",
+  "st_hotspot":"হটস্পট","st_running":"চালু","st_disabled":"নিষ্ক্রিয়","st_ap_clients":"এপি ক্লায়েন্ট",
+  "st_auth_clients":"অথেনটিকেটেড ক্লায়েন্ট","st_live_sessions":"লাইভ সেশন","st_uptime":"আপটাইম","st_free_heap":"ফ্রি হিপ",
+  "st_flash":"ফ্ল্যাশ স্টোরেজ","st_nat":"নেট","st_active":"সক্রিয়","st_inactive":"নিষ্ক্রিয়","st_dhcp":"ডিএইচসিপি সার্ভার",
+  "st_stopped":"বন্ধ","st_dns_blocked":"ডিএনএস ব্লকড",
+  "v_generated":"তৈরি","v_unused":"অব্যবহৃত","v_used":"ব্যবহৃত","v_expired":"মেয়াদোত্তীর্ণ","v_suspended":"স্থগিত",
+  "v_today_issued":"আজ ইস্যু","v_today_redeemed":"আজ রিডিম","v_clock":"ঘড়ি","clock_ok":"ঠিক আছে","clock_not_synced":"সিঙ্ক হয়নি",
+  "per_package":"প্রতি প্যাকেজ","th_package":"প্যাকেজ","th_price":"মূল্য","th_issued":"ইস্যু","th_redeemed":"রিডিম",
+  "no_packages":"কোনো প্যাকেজ নেই","min_free_heap":"সর্বনিম্ন ফ্রি হিপ","max_free_block":"সর্বোচ্চ ফ্রি ব্লক",
+  "heap_frag":"হিপ ফ্র্যাগমেন্টেশন","free_stack":"ফ্রি স্ট্যাক","cpu":"সিপিইউ","sketch_size":"স্কেচ সাইজ",
+  "free_sketch":"ফ্রি স্কেচ স্পেস","flash_size":"ফ্ল্যাশ সাইজ","real_flash":"প্রকৃত ফ্ল্যাশ সাইজ","chip_id":"চিপ আইডি",
+  "valid":"বৈধ","clock_policy_l":"ঘড়ি নীতি","deny_l":"নিষিদ্ধ","allow_l":"অনুমোদিত",
+  "d_clock":"ঘড়ি","d_vouchers":"ভাউচার (মোট / অব্যবহৃত / ব্যবহৃত / স্থগিত / মেয়াদোত্তীর্ণ)",
+  "d_dns":"ডিএনএস কোয়েরি (মোট / ফরওয়ার্ডেড / ব্লকড)","d_napt":"নেট টেবিল (ব্যবহৃত / সর্বোচ্চ / রিসাইকেলড)","d_sta":"এসটিএ আইপি / গেটওয়ে / সাবনেট",
+  "d_hotspot":"হটস্পট এসএসআইডি / আইপি","d_mac":"ডিভাইস ম্যাক (MAC)","d_reset":"সর্বশেষ রিসেট","d_sdk":"এসডিকে / আর্ডুইনো কোর",
+  "d_clock_unsync":"সিঙ্ক হয়নি (এনটিপির জন্য আপস্ট্রিম রাউটার সংযুক্ত থাকতে হবে)। নীতি: ",
+  "d_deny_v":"ভাউচার বৈধতা নিষিদ্ধ","d_allow_v":"বৈধতা যাচাই ছাড়া অনুমতি","utc_l":"ইউটিসি","dhaka_l":"ঢাকা",
+  "gen_vouchers":"ভাউচার তৈরি করুন","package_lbl":"প্যাকেজ","count_lbl":"সংখ্যা (১-৫০)","duration_lbl":"কাস্টম মেয়াদ",
+  "ttl_inherit":"প্যাকেজের মেয়াদ (ডিফল্ট)","ttl_custom":"কাস্টম মেয়াদ","ttl_unlimited_opt":"আনলিমিটেড (কখনো শেষ হবে না)",
+  "validity_lbl":"বৈধতা (দিন)","gen_btn":"তৈরি করুন",
+  "gen_hint":"কাস্টম মেয়াদ মিনিট (সর্বোচ্চ ৩২৭৬৭) বা দিনে (সর্বোচ্চ ৩৬৫০), অথবা আনলিমিটেড (কখনো শেষ হবে না) হতে পারে। প্যাকেজের মেয়াদ নির্বাচিত প্যাকেজের সময়কাল ব্যবহার করে। বৈধতা (দিন) তৈরির সময় থেকে গণনা হয়; ০ মানে ব্যবহৃত না হওয়া পর্যন্ত ভাউচার কখনো শেষ হয় না। ভাউচারের বৈধতা/মেয়াদ যাচাইয়ের জন্য সিঙ্ক হওয়া ঘড়ি প্রয়োজন (আপস্ট্রিম রাউটারের মাধ্যমে এনটিপি)।",
+  "copy_codes":"কোড কপি","export_csv":"সিএসভি এক্সপোর্ট","print":"প্রিন্ট","voucher_list":"ভাউচার তালিকা",
+  "status_filter":"স্ট্যাটাস ফিল্টার","f_active":"সক্রিয় (অব্যবহৃত)","f_used":"ব্যবহৃত","f_suspended":"স্থগিত","f_expired":"মেয়াদোত্তীর্ণ",
+  "search_ph_v":"কোড, প্যাকেজ, আইপি, ম্যাক...","th_id":"আইডি","th_code":"কোড","th_duration":"মেয়াদ","th_status":"স্ট্যাটাস",
+  "th_expires":"শেষ হবে","th_created":"তৈরি (ঢাকা)","th_used_by":"ব্যবহারকারী",
+  "internet_packages":"ইন্টারনেট প্যাকেজ","save_packages":"প্যাকেজ সেভ করুন","add_package":"+ প্যাকেজ যোগ করুন",
+  "pkg_hint":"নাম সর্বোচ্চ ৩১ বাইট, মেয়াদ ০ (আনলিমিটেড) বা সর্বোচ্চ ৫,২৫৬,০০০ মিনিট (১০ বছর) — বহুদিনের প্যাকেজের জন্য দিন ব্যবহার করুন, মূল্য ১–৬৫৫৩৫ ৳। বিবরণ সর্বোচ্চ ৩৯ বাইট ও নির্দেশনা সর্বোচ্চ ৬৩ বাইট (বাংলা অক্ষর ৩ বাইট করে) কাস্টমার পোর্টালে দেখা যায়। উদ্ধৃতি (\") ও ব্যাকস্ল্যাশ এড়িয়ে চলুন। বিদ্যমান ভাউচার নিজের প্যাকেজ আইডি ধরে রাখে।",
+  "name_lbl":"নাম","ttl_lbl":"মেয়াদ","price_lbl":"মূল্য (৳)","desc_lbl":"বিবরণ (সর্বোচ্চ ৩৯)","inst_lbl":"নির্দেশনা (সর্বোচ্চ ৬৩)",
+  "desc_ph":"সংক্ষিপ্ত বিবরণ","inst_ph":"কেনার নির্দেশনা",
+  "connected_clients":"সংযুক্ত ক্লায়েন্ট","search_ph_c":"ডিভাইস, ম্যাক, আইপি, ভাউচার, প্যাকেজ...","filter_lbl":"ফিল্টার",
+  "f_all_clients":"সব ক্লায়েন্ট","f_auth":"অথেনটিকেটেড","f_unauth":"অথেনটিকেটেড নয়","f_blocked":"ব্লকড",
+  "th_device":"ডিভাইস","th_mac":"ম্যাক","th_ip":"আইপি","th_auth":"অথ","th_voucher":"ভাউচার","th_connected":"সংযুক্ত (ঢাকা)","th_remaining":"বাকি",
+  "unknown_device":"অজানা ডিভাইস",
+  "live_sessions":"লাইভ সেশন",
+  "live_sessions_hint":"শুধু সক্রিয় সেশন দেখানো হয়; শেষ/মেয়াদোত্তীর্ণ সেশন ৩০ সেকেন্ডের এক্সপায়ারি সুইপে স্বয়ংক্রিয়ভাবে মুছে যায়।",
+  "th_started":"শুরু (ঢাকা)","th_expires_d":"শেষ (ঢাকা)","recent_clients":"সাম্প্রতিক ক্লায়েন্ট (ইতিহাস)",
+  "history_ph":"ম্যাক দিয়ে ফিল্টার...","history_hint":"সংযুক্ত হওয়া ডিভাইসের সীমিত তালিকা (১৬টি) — রিবুটেও থাকে।",
+  "th_first_seen":"প্রথম দেখা (ঢাকা)","th_last_seen":"শেষ দেখা (ঢাকা)","th_connects":"সংযোগ",
+  "blocked_macs":"ব্লকড ম্যাক ঠিকানা",
+  "macs_hint":"ব্লকড ডিভাইস ডিএনএস/ডিএইচসিপি অ্যাক্সেস-কন্ট্রোল লেয়ারে ইন্টারনেট অ্যাক্সেস পায় না এবং ব্লক থাকা অবস্থায় ভাউচার ব্যবহার করতে পারে না।",
+  "mac_lbl":"ম্যাক ঠিকানা (AA:BB:CC:DD:EE:FF)","block_mac":"ম্যাক ব্লক করুন","th_index":"#","th_mac_addr":"ম্যাক ঠিকানা",
+  "payment_settings":"পেমেন্ট সেটিংস","bkash_num":"বিকাশ নম্বর","bkash_inst":"বিকাশ নির্দেশনা","nagad_num":"নগদ নম্বর",
+  "nagad_inst":"নগদ নির্দেশনা","whatsapp_lbl":"হোয়াটসঅ্যাপ নম্বর",
+  "whatsapp_hint":"কাস্টমার পোর্টালের Contact Support on WhatsApp বাটনের জন্য ব্যবহৃত হয় (আগে থেকে লেখা বার্তাসহ wa.me খোলে)।",
+  "pay_ref_lbl":"পেমেন্ট রেফারেন্স নির্দেশনা","pay_ref_ph":"লেনদেন আইডি / স্ক্রিনশট হোয়াটসঅ্যাপে পাঠান যাতে অ্যাডমিন পেমেন্ট যাচাই করতে পারে।",
+  "pay_ref_hint":"শুধু ম্যানুয়াল পেমেন্ট — সিস্টেম স্বয়ংক্রিয়ভাবে লেনদেন যাচাই করে না।","save_payment":"পেমেন্ট সেটিংস সেভ করুন",
+  "my_hotspot":"আমার হটস্পট সেটিংস",
+  "my_hotspot_hint":"এটি সেই ওয়াইফাই যা কাস্টমাররা ব্যবহার করে। পরিবর্তন করলে হটস্পট কয়েক সেকেন্ডের জন্য রিস্টার্ট হয় — ইন্টারনেট পাসথ্রু (নিচের মূল ইন্টারনেট) প্রভাবিত হয় না।",
+  "hotspot_ssid":"হটস্পটের নাম (এসএসআইডি)","security_mode":"সিকিউরিটি মোড",
+  "open_opt":"ওপেন নেটওয়ার্ক — ভাউচার মোড (পাসওয়ার্ড ছাড়া, ক্যাপটিভ পোর্টাল নিজে খুলবে)","secured_opt":"সুরক্ষিত নেটওয়ার্ক (WPA2 পাসওয়ার্ড) — পাসওয়ার্ড + অ্যাডমিন অনুমোদন মোড",
+  "mode_switch_hint":"ওপেন নেটওয়ার্ক = ভাউচার পোর্টাল চালু (ভাউচার, প্যাকেজ, পেমেন্ট, ক্যাপটিভ পোর্টাল ট্যাব সক্রিয়)। WPA2 = ভাউচার সিস্টেম বন্ধ; কাস্টমাররা ওয়াইফাই পাসওয়ার্ড দিয়ে সংযুক্ত হয়ে ক্লায়েন্ট ট্যাব থেকে অ্যাডমিনের Authorize/Disconnect-এর অপেক্ষা করবে।",
+  "pw_mode_title":"WPA2 পাসওয়ার্ড মোড",
+  "pw_mode_banner":"ভাউচার সিস্টেম বন্ধ। কাস্টমাররা ওয়াইফাই পাসওয়ার্ড দিয়ে সংযুক্ত হবে কিন্তু ক্লায়েন্ট ট্যাবে Authorize না চাপা পর্যন্ত ব্লকড থাকবে। Disconnect চাপলে ক্লায়েন্ট বিচ্ছিন্ন/বঞ্চিত হবে। ভাউচার, প্যাকেজ ও ক্যাপটিভ পোর্টাল আবার চালু করতে নেটওয়ার্ক → আমার হটস্পট সেটিংসে গিয়ে Open Network (ভাউচার মোড) বেছে নিন।",
+  "tab_locked_hint":"WPA2 পাসওয়ার্ড মোডে নিষ্ক্রিয় — ভাউচার সিস্টেম বন্ধ",
+  "admin_approval":"অ্যাডমিন অনুমোদন",
+  "hs_saved_pw":"হটস্পট সেভ হয়েছে — WPA2 পাসওয়ার্ড দিয়ে রিস্টার্ট হচ্ছে। নতুন পাসওয়ার্ড দিয়ে পুনঃসংযোগ করুন; ভাউচার ট্যাব বন্ধ, ক্লায়েন্ট ট্যাবে অনুমোদন করুন।",
+  "hs_saved_open":"হটস্পট সেভ হয়েছে — ওপেন নেটওয়ার্কে রিস্টার্ট হচ্ছে। পুনঃসংযোগ করুন; ভাউচার পোর্টাল, ভাউচার ও প্যাকেজ আবার চালু হয়েছে।",
+  "mode_changed_pw":"পাসওয়ার্ড মোড চালু — ভাউচার বন্ধ","mode_changed_open":"ভাউচার মোড চালু — ভাউচার ও প্যাকেজ সক্রিয়",
+  "hotspot_pw":"হটস্পট পাসওয়ার্ড (৮-৩১ অক্ষর)","wifi_channel":"ওয়াইফাই চ্যানেল (১-১৩)","max_clients":"সর্বোচ্চ ক্লায়েন্ট (১-৪)",
+  "hotspot_opts_hint":"STA+AP মোডে রেডিও আপস্ট্রিম চ্যানেল অনুসরণ করে; নির্বাচিত চ্যানেল আপলিংক বন্ধ থাকলে (শুধু AP) প্রযোজ্য। ৪ ক্লায়েন্ট ESP8266 সফটএপির সীমা।",
+  "save_hotspot":"হটস্পট সেটিংস সেভ করুন","main_internet":"মূল ইন্টারনেট রাউটার","signal_strength":"সিগন্যাল শক্তি",
+  "poor":"খুব দুর্বল (-৯০)","excellent":"চমৎকার (-৫০)","nearby_networks":"কাছাকাছি নেটওয়ার্ক",
+  "scan_btn":"কাছাকাছি নেটওয়ার্ক খুঁজুন","sta_pw_lbl":"নির্বাচিত নেটওয়ার্কের পাসওয়ার্ড",
+  "sta_static_lbl":"আপস্ট্রিমের জন্য স্ট্যাটিক আইপি (অ্যাডভান্সড)","sta_static_ip":"আপস্ট্রিম স্ট্যাটিক আইপি",
+  "sta_static_gw":"আপস্ট্রিম গেটওয়ে","sta_static_mask":"আপস্ট্রিম সাবনেট মাস্ক","sta_static_dns":"আপস্ট্রিম ডিএনএস (0.0.0.0 = গেটওয়ে)",
+  "sta_static_hint":"বেশিরভাগ রাউটারের জন্য DHCP আনচেক থাকুক। সেভ ও পুনঃসংযোগ চাপলে স্ট্যাটিক মান প্রয়োগ হবে।",
+  "test_btn":"সংযোগ পরীক্ষা","save_reconnect":"সেভ ও পুনঃসংযোগ",
+  "sta_warn":"⚠️ ভুল তথ্য সেভ করলে হার্ডওয়্যার রিসেট না হওয়া পর্যন্ত রিমোট অ্যাক্সেস হারাবেন। আগে সবসময় পরীক্ষা করুন।",
+  "portal_settings":"ক্যাপটিভ পোর্টাল সেটিংস",
+  "portal_hint":"ক্যাপটিভ পোর্টালে কাস্টমারদের দেখানো ব্র্যান্ডিং ও লেখা। খালি রাখলে সেটি লুকানো হবে (শিরোনাম আবশ্যক)। শুধু লেখা — উদ্ধৃতি, ব্যাকস্ল্যাশ ও কন্ট্রোল অক্ষর এড়িয়ে চলুন।",
+  "pt_title":"পোর্টাল শিরোনাম (সর্বোচ্চ ৩৫ অক্ষর)","pt_subtitle":"সাবটাইটেল / ট্যাগলাইন (সর্বোচ্চ ৬৩ অক্ষর)",
+  "pt_welcome":"স্বাগত বার্তা (সর্বোচ্চ ১০৩ অক্ষর)","pt_support":"সাপোর্ট তথ্য (সর্বোচ্চ ৮৩ অক্ষর)",
+  "pt_terms":"ব্যবহারের শর্তাবলী (সর্বোচ্চ ১৩৯ অক্ষর)","save_portal":"পোর্টাল সেটিংস সেভ করুন","preview_portal":"পোর্টাল প্রিভিউ",
+  "pt_free_trial":"পেমেন্টের জন্য ফ্রি ইন্টারনেট ট্রায়াল (মিনিট, ১–১২০)",
+  "pt_free_trial_hint":"কাস্টমাররা পোর্টালের একটি বাটনে চাপ দিয়ে বিকাশ/নগদে পেমেন্ট করার জন্য এই কয়েক মিনিটের ফ্রি ইন্টারনেট নিতে পারবে। প্রতিটি ডিভাইস দিনে একবার নিতে পারবে (ঢাকা সময় রাত ১২টায় রিসেট হবে, তবে কোনো প্যাকেজ চালু থাকলে নয়); স্বয়ংক্রিয়ভাবে একটি PAYM-XXXX ভাউচার তৈরি হবে এবং সময় শেষ হলে সেটি স্থগিত হয়ে যাবে।",
+  "pt_free_trial_err":"ফ্রি ট্রায়ালের মিনিট ১ থেকে ১২০-এর মধ্যে পূর্ণসংখ্যা হতে হবে",
+  "pt_custom_enabled":"কাস্টমার পোর্টালে একটি কাস্টম লিংক বাটন দেখান",
+  "pt_custom_hint":"চেক করলে পোর্টালের \"How to Pay\"-এর উপরে একটি কাস্টম লিংক বাটন ও তার বিবরণ দেখানো হবে। আনচেক করে সেভ করলে এটি পোর্টাল থেকে সরে যাবে।",
+  "pt_custom_label":"বাটনের নাম (সর্বোচ্চ ৩০ অক্ষর)","pt_custom_label_ph":"যেমন: ওয়েবসাইট থেকে ভাউচার কিনুন",
+  "pt_custom_url":"লিংক (https://...)","pt_custom_url_ph":"https://example.com",
+  "pt_custom_desc":"বিবরণ (সর্বোচ্চ ৪৯ অক্ষর)","pt_custom_desc_ph":"বাটনের নিচে দেখানো সংক্ষিপ্ত বিবরণ",
+  "pt_custom_err":"বাটনের নাম ও লিংক আবশ্যক","pt_custom_url_err":"লিংক অবশ্যই http:// বা https:// দিয়ে শুরু হতে হবে",
+  "system_settings":"সিস্টেম সেটিংস","set_hotspot_enabled":"হটস্পট চালু (কাস্টমার ওয়াইফাই)","set_auto_connect":"আপস্ট্রিম রাউটারে অটো-কানেক্ট",
+  "language_lbl":"ভাষা","language_hint":"এই অ্যাডমিন প্যানেলে প্রযোজ্য। কাস্টমার পোর্টালের নিজস্ব ইংরেজি/বাংলা সুইচ আছে (ডিফল্ট বাংলা)।","clock_policy_lbl":"এনটিপি না থাকলে ঘড়ি নীতি",
+  "clock_deny_opt":"ভাউচার ব্যবহার নিষিদ্ধ (নিরাপদ — অতিরিক্ত সময় দেয় না)","clock_allow_opt":"ঘড়ি যাচাই ছাড়া অনুমতি (মেয়াদ কার্যকর হয় না)",
+  "time_hint":"সময় UTC-তে সংরক্ষিত ও Asia/Dhaka (UTC+6)-এ দেখানো হয়। আপস্ট্রিম রাউটার সংযুক্ত থাকলে তবেই এনটিপি চলে।",
+  "channel_lbl":"হটস্পট ওয়াইফাই চ্যানেল (১-১৩)","max_clients_lbl":"সর্বোচ্চ হটস্পট ক্লায়েন্ট (১-৪)","lan_ip_lbl":"হটস্পট / ল্যান আইপি (a.b.c.d)",
+  "gateway_lbl":"গেটওয়ে (= হটস্পট আইপি)","subnet_lbl":"সাবনেট মাস্ক","dhcp_start_lbl":"ডিএইচসিপি পুল শুরু (a.b.c.d)","dhcp_end_lbl":"ডিএইচসিপি পুল শেষ (a.b.c.d)",
+  "lan_private_warn":"⚠️ প্রাইভেট রেঞ্জের ল্যান আইপি (ফ্যাক্টরি ডিফল্ট 192.168.4.x): অ্যান্ড্রয়েডের ক্যাপটিভ পোর্টাল অটো-পপআপ নাও আসতে পারে। অ্যান্ড্রয়েডে পোর্টাল স্বয়ংক্রিয়ভাবে খুলতে চাইলে হটস্পট আইপি পাবলিক ডকুমেন্টেশন রেঞ্জ 203.0.113.x (যেমন 203.0.113.1, পুল .100–.200) সেট করুন; নাহলে কাস্টমারদের ম্যানুয়ালি পোর্টাল খুলতে হতে পারে।",
+  "settings_note":"⚠️ চ্যানেল, সর্বোচ্চ ক্লায়েন্ট, ডিএইচসিপি পুল, সাবনেট বা হটস্পট আইপি পরিবর্তন করলে এই রিপ্লাই পাঠানোর পর হটস্পট রিস্টার্ট হবে। ফ্যাক্টরি-ডিফল্ট হটস্পট সাবনেট 192.168.4.x; অ্যান্ড্রয়েড ক্যাপটিভ-পোর্টাল অটো-পপআপের জন্য পাবলিক রেঞ্জ 203.0.113.x (যেমন 203.0.113.1) ব্যবহার করুন। হটস্পট আইপি পরিবর্তন করলে এই অ্যাডমিন পেজ বিচ্ছিন্ন হবে — নতুন গেটওয়ে আইপিতে পুনঃসংযোগ করুন। হটস্পট নিষ্ক্রিয় করলে সব কাস্টমার বিচ্ছিন্ন হবে; আপস্ট্রিম রাউটার সংযুক্ত না থাকলে ৩০ সেকেন্ড পর হটস্পট স্বয়ংক্রিয়ভাবে আবার চালু হবে যাতে আপনি লকআউট না হন। আপস্ট্রিম (STA) স্ট্যাটিক আইপি নেটওয়ার্ক ট্যাবে সেট করা যায়।",
+  "save_settings":"সিস্টেম সেটিংস সেভ করুন","storage_mgmt":"স্টোরেজ ম্যানেজমেন্ট","th_file":"ফাইল","th_size":"সাইজ",
+  "cleanup_temp":"টেম্প ফাইল পরিষ্কার","change_pw":"অ্যাডমিন পাসওয়ার্ড পরিবর্তন","new_pw_lbl":"নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)",
+  "confirm_pw_lbl":"নতুন পাসওয়ার্ড আবার দিন","pw_mismatch":"নতুন পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মিলছে না","pw_too_short":"পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে",
+  "change_pw_btn":"পাসওয়ার্ড পরিবর্তন করুন","backup_restore":"ব্যাকআপ ও রিস্টোর",
+  "backup_hint":"সব কনফিগারেশন (নেটওয়ার্ক, হটস্পট, প্যাকেজ, ভাউচার, পেমেন্ট, পোর্টাল লেখা, অ্যাডমিন) একটি JSON ফাইলে ডাউনলোড করুন, বা আগের ব্যাকআপ থেকে রিস্টোর করুন। রিস্টোর করলে ডিভাইস রিবুট হয়।",
+  "download_backup":"ব্যাকআপ ডাউনলোড","restore_backup":"ব্যাকআপ রিস্টোর","device_log":"ডিভাইস লগ",
+  "log_hint":"সর্বশেষ ডিভাইস ইভেন্ট (রিং বাফার, রিবুট পর্যন্ত থাকে)।","refresh_log":"লগ রিফ্রেশ",
+  "pill_used":"ব্যবহৃত","pill_active":"সক্রিয়","pill_suspended":"স্থগিত","pill_session":"সক্রিয় সেশন",
+  "pill_paused":"বিরতিতে","pill_paused_title":"ডিভাইস অফলাইনে থাকায় সেশন বিরতিতে — আবার সংযুক্ত হলে বাকি সময় থেকে চলবে",
+  "no_vouchers":"এই ফিল্টারে কোনো ভাউচার নেই","showing":"দেখানো হচ্ছে","of_l":"এর মধ্যে","vouchers_l":"ভাউচার",
+  "no_clients":"কোনো ক্লায়েন্ট নেই","no_sessions":"কোনো লাইভ সেশন নেই","no_history":"কোনো ইতিহাস নেই","no_blocked":"কোনো ব্লকড ম্যাক নেই",
+  "details":"বিস্তারিত","disconnect":"বিচ্ছিন্ন করুন","authorize":"অনুমোদন","block":"ব্লক","unblock":"আনব্লক",
+  "suspend":"স্থগিত","activate":"সক্রিয়","delete":"মুছুন","yes_l":"হ্যাঁ","no_l":"না","blocked_l":"ব্লকড",
+  "terminate":"বন্ধ করুন","gen_need_pkg":"আগে একটি প্যাকেজ নির্বাচন করুন","gen_count_err":"সংখ্যা ১-৫০ হতে হবে",
+  "gen_ttl_err":"কাস্টম মেয়াদ ১ বা তার বেশি হতে হবে","gen_ttl_max":"কাস্টম মেয়াদ সর্বোচ্চ: ৩২৭৬৭ মিনিট বা ৩৬৫০ দিন",
+  "gen_valid_err":"বৈধতা ০-২৫৫ দিন হতে হবে","settings_saved":"সেটিংস সেভ হয়েছে।",
+  "settings_reconnect":" হটস্পট রিস্টার্ট হচ্ছে — ওয়াইফাইতে পুনঃসংযোগ করে খুলুন http://",
+  "settings_lockout":" (আপস্ট্রিম রাউটার সংযুক্ত নেই: হটস্পট নিষ্ক্রিয়, ৩০ সেকেন্ডে অটো-রিকভারি।)",
+  "settings_sta_apply":" আপস্ট্রিম স্ট্যাটিক/ডিএইচসিপি সেটিংস প্রয়োগ হচ্ছে — সংযোগ সাময়িকভাবে বিচ্ছিন্ন হতে পারে।",
+  "err_lan_ip":"হটস্পট আইপি সঠিক a.b.c.d ফরম্যাটে দিন","err_mask_invalid":"সাবনেট মাস্ক অবৈধ (যেমন 255.255.255.0)",
+  "err_lan_net_bc":"হটস্পট আইপি নেটওয়ার্ক বা ব্রডকাস্ট ঠিকানা হতে পারে না","err_pool_invalid":"ডিএইচসিপি পুল শুরু/শেষ সঠিক IPv4 হতে হবে",
+  "err_pool_subnet":"ডিএইচসিপি পুল হটস্পট সাবনেটের ভিতরে হতে হবে","err_pool_net_bc":"ডিএইচসিপি পুলে নেটওয়ার্ক/ব্রডকাস্ট ঠিকানা থাকতে পারে না",
+  "err_pool_order":"ডিএইচসিপি পুল শুরু শেষের চেয়ে কম হতে হবে","err_pool_span":"ডিএইচসিপি পুলের পরিসর ১০০ ঠিকানা বা কম হতে হবে",
+  "err_pool_ap":"হটস্পট আইপি ডিএইচসিপি পুলের বাইরে হতে হবে","pool_suffix":"ঠিকানা","pool_count":"মোট",
+  "copy_failed":"কপি ব্যাহত — ম্যানুয়ালি সিলেক্ট করে কপি করুন","copied":"কপি হয়েছে",
+  "stat_main_internet":"মূল ইন্টারনেট","stat_upstream_ssid":"আপস্ট্রিম এসএসআইডি","stat_signal":"সিগন্যাল",
+  "stat_upstream_ip":"আপস্ট্রিম আইপি","stat_hotspot_ssid":"হটস্পট এসএসএসআইডি","stat_hotspot_ip":"হটস্পট আইপি",
+  "stat_hotspot_gw":"হটস্পট গেটওয়ে","stat_ap_clients":"এপি ক্লায়েন্ট","stat_hotspot_ch":"হটস্পট চ্যানেল",
+  "stat_dhcp":"ডিএইচসিপি",
+  "mac_info":"ESP ফিজিক্যাল MAC ঠিকানা","copy_mac":"MAC কপি",
+  "mac_filter_hint":"রাউটারে MAC ফিল্টার চালু থাকলে আগে এই MAC ঠিকানাটি রাউটারের অনুমোদিত তালিকায় যোগ করুন — নাহলে ESP রাউটারের ওয়াইফাইতে সংযুক্ত হতে পারবে না।",
+  "mac_copied":"MAC ঠিকানা কপি হয়েছে",
+  "action_failed":"অ্যাকশন ব্যর্থ হয়েছে","authorized":"অনুমোদিত","authz_failed":"অনুমোদন ব্যর্থ","backup_downloaded":"ব্যাকআপ ডাউনলোড হয়েছে",
+  "backup_failed":"ব্যাকআপ ব্যর্থ","bad_mac":"ম্যাক ফরম্যাট ভুল। AA:BB:CC:DD:EE:FF ব্যবহার করুন","block_failed":"ব্লক ব্যর্থ","blocked":"ব্লক করা হয়েছে",
+  "change_failed":"পরিবর্তন ব্যর্থ","cleanup_done":"পরিষ্কার সম্পন্ন — সরানো হয়েছে","cleanup_failed":"পরিষ্কার ব্যর্থ",
+  "clock_unsync_v":"ঘড়ি সিঙ্ক হয়নি: মেয়াদ/বৈধতা হিসাব করা যাবে না","confirm_del_v":"ভাউচার #","confirm_del_v2":" স্থায়ীভাবে মুছবেন?",
+  "confirm_restore":"কনফিগারেশন রিস্টোর করবেন","confirm_restore2":"ডিভাইস রিবুট হবে এবং বর্তমান সেটিংস প্রতিস্থাপিত হবে।",
+  "confirm_term":"সেশন বন্ধ / ক্লায়েন্ট বিচ্ছিন্ন করবেন","csv_downloaded":"সিএসভি ডাউনলোড হয়েছে","d_short":"দি","delete_failed":"মুছে ফেলা ব্যর্থ",
+  "det_auth":"ইন্টারনেটের জন্য অনুমোদিত","det_conn":"সংযোগ","det_conn_at":"সংযুক্ত হয়েছে","det_device":"ডিভাইস","det_expires":"শেষ হবে",
+  "det_host":"হোস্টনেম: পাওয়া যায় না (ESP8266/lwIP DHCP হোস্টনেম দেয় না)",
+  "det_mac_note":"ম্যাক ঠিকানা ক্লায়েন্টরা র‍্যান্ডমাইজ/স্পুফ করতে পারে — এগুলোকে স্থায়ী ডিভাইস পরিচয় নয়, সেশন শনাক্তকারী হিসেবে দেখুন।",
+  "det_session":"সেশন","det_started":"শুরু","det_unauth":"সংযুক্ত, অনুমোদিত নয়","device_unreachable":"ডিভাইসে পৌঁছানো যাচ্ছে না — ওয়াইফাই সংযোগ পরীক্ষা করুন",
+  "dhcp_pool":"ডিএইচসিপি পুল","err_channel":"চ্যানেল ১-১৩ হতে হবে","err_lan_ip_bad":"হটস্পট আইপি অবৈধ","err_maxclients":"সর্বোচ্চ ক্লায়েন্ট ১-৪ হতে হবে",
+  "err_no_pkgs":"কোনো বৈধ প্যাকেজ নেই",
+  "err_pkg_body":"সব প্যাকেজ একসাথে পাঠানোর জন্য অনেক বড় (সর্বোচ্চ ৪০৯৬ বাইট)। বিবরণ ছোট করুন বা একটি প্যাকেজ মুছুন।",
+  "err_pkg_desc_len":"বিবরণ অনেক বড় — সর্বোচ্চ ৩৯ বাইট (বাংলা অক্ষর ৩ বাইট করে)",
+  "err_pkg_inst_len":"নির্দেশনা অনেক বড় — সর্বোচ্চ ৬৩ বাইট (বাংলা অক্ষর ৩ বাইট করে)",
+  "err_pkg_name":"নাম আবশ্যক","err_pkg_name_len":"নাম অনেক বড় — সর্বোচ্চ ৩১ বাইট (বাংলা অক্ষর ৩ বাইট করে)",
+  "err_pkg_price":"মূল্য ১-৬৫৫৩৫ টাকা হতে হবে","err_pkg_text":"লেখায় উদ্ধৃতি (\\\"), ব্যাকস্ল্যাশ বা কন্ট্রোল অক্ষর থাকতে পারে না",
+  "err_pkg_ttl_days":"দিনে মেয়াদ ১-৩৬৫০ হতে হবে (অথবা আনলিমিটেড বাছুন)",
+  "err_pkg_ttl_min":"মিনিটে মেয়াদ ১-৫,২৫৬,০০০ (১০ বছর) হতে হবে — সুবিধার জন্য দিন বা আনলিমিটেড ব্যবহার করুন",
+  "err_pkg_ttl_num":"মেয়াদ একটি পূর্ণসংখ্যা হতে হবে",
+  "err_sta_dns":"আপস্ট্রিম স্ট্যাটিক ডিএনএস a.b.c.d হতে হবে (0.0.0.0 = গেটওয়ে)","err_sta_dns_bad":"আপস্ট্রিম স্ট্যাটিক ডিএনএস অবৈধ (0.0.0.0 = গেটওয়ে ব্যবহার করুন)",
+  "err_sta_gw":"আপস্ট্রিম স্ট্যাটিক গেটওয়ে আবশ্যক","err_sta_gw_eq":"আপস্ট্রিম স্ট্যাটিক গেটওয়ে স্ট্যাটিক আইপির সমান হতে পারে না",
+  "err_sta_gw_sub":"আপস্ট্রিম স্ট্যাটিক গেটওয়ে একই সাবনেটের ভিতরে হতে হবে","err_sta_ip":"আপস্ট্রিম স্ট্যাটিক আইপি সঠিক a.b.c.d ঠিকানা হতে হবে",
+  "err_sta_ip_bad":"আপস্ট্রিম স্ট্যাটিক আইপি অবৈধ","err_sta_mask":"আপস্ট্রিম স্ট্যাটিক সাবনেট মাস্ক অবৈধ (যেমন 255.255.255.0)",
+  "err_sta_net_bc":"আপস্ট্রিম স্ট্যাটিক আইপি নেটওয়ার্ক বা ব্রডকাস্ট ঠিকানা হতে পারে না","free_l":"খালি","gen_done":"তৈরি হয়েছে","gen_failed":"তৈরি ব্যর্থ",
+  "gen_ttl_max_d":"কাস্টম মেয়াদ সর্বোচ্চ ৩৬৫০ দিন — এর বেশি হলে আনলিমিটেড বাছুন","gen_valid_for":"বৈধ","gen_vouchers_word":"ভাউচার","lan_summary":"হটস্পট",
+  "log_empty":"(এখনো কোনো ইভেন্ট নেই)","log_unavailable":"(লগ পাওয়া যায়নি)","login_failed":"লগইন ব্যর্থ","net_need_ssid":"আগে স্ক্যান করে নেটওয়ার্ক নির্বাচন করুন",
+  "net_saved_toast":"আপস্ট্রিম রাউটার সেভ হয়েছে","net_status_note":"স্ট্যাটাস প্রতি ১০ সেকেন্ডে রিফ্রেশ হয়।","no_files":"কোনো পরিচিত ফাইল নেই",
+  "none":"নেই","nothing_export":"এক্সপোর্ট করার কিছু নেই","nothing_print":"প্রিন্ট করার কিছু নেই","pay_saved":"পেমেন্ট সেটিংস সেভ হয়েছে",
+  "pkg_saved":"সেভ হয়েছে","pkg_saved_toast":"প্যাকেজ সেভ হয়েছে","pkg_word":"প্যাকেজ","pkg_word_pl":"প্যাকেজ","portal_saved":"পোর্টাল সেটিংস সেভ হয়েছে",
+  "pt_title_req":"শিরোনাম আবশ্যক","pw_changed":"পাসওয়ার্ড পরিবর্তন হয়েছে","refresh_busy":"রিফ্রেশ চলছে","removed":"সরানো হয়েছে",
+  "restore_failed":"রিস্টোর ব্যর্থ","restore_ok":"রিস্টোর হয়েছে — ডিভাইস রিবুট হচ্ছে...","restore_ok_toast":"ব্যাকআপ রিস্টোর হয়েছে — রিবুট হচ্ছে",
+  "rows":"সারি","save_failed":"সেভ ব্যর্থ","sess_term":"সেশন বন্ধ হয়েছে",
+  "settings_restart":" হটস্পট রিস্টার্ট হচ্ছে — ওয়াইফাইতে পুনঃসংযোগ করে খুলুন http://","settings_saved_toast":"সেটিংস সেভ হয়েছে",
+  "sta_mode_static":"স্ট্যাটিক আইপি","sta_saved":"সেভ হয়েছে। STA পুনঃসংযোগ করছে","storage_used":"ব্যবহৃত","temp_files":"টেম্প ফাইল",
+  "term_failed":"বন্ধ করা ব্যর্থ","unblocked":"আনব্লক হয়েছে","v_act":"ভাউচার সক্রিয় হয়েছে","v_deleted":"ভাউচার মুছে ফেলা হয়েছে",
+  "v_susp":"ভাউচার স্থগিত হয়েছে","v_susp_cut":"ভাউচার স্থগিত — লাইভ সেশন কেটে দেওয়া হয়েছে",
+  "hs_saved":"হটস্পট সেভ হয়েছে — নতুন নামে রিস্টার্ট হচ্ছে","hs_saved_note":"কাস্টমাররা নতুন নামে পুনঃসংযোগ করবে।",
+  "hs_saved_toast":"হটস্পট সেটিংস সেভ হয়েছে","hs_need_name":"হটস্পটের নাম খালি হতে পারে না",
+  "hs_need_pw":"সিকিউরড মোডে ৮-৩১ অক্ষরের পাসওয়ার্ড লাগবে",
+  "lang_save_failed":"ভাষা সেভ করা যায়নি",
+  "add_client":"যোগ করুন","add_client_title":"ক্লায়েন্ট যোগ করুন (অ্যাডমিন ভাউচার)",
+  "add_client_hint":"নির্বাচিত প্যাকেজের জন্য একটি ADMN-XXXX ভাউচার তৈরি হবে, এটি এই ডিভাইসে বরাদ্দ হবে এবং ডিভাইসটি সঙ্গে সঙ্গে সংযুক্ত হবে।",
+  "add_client_btn":"যোগ করে সংযুক্ত করুন","cancel":"বাতিল","client_added":"ক্লায়েন্ট যোগ হয়েছে",
+  "admin_added_l":"অ্যাডমিন যোগ করেছে","pill_session_short":"লাইভ",
+  "v_deleted_cut":"ভাউচার মুছে ফেলা হয়েছে — লাইভ সেশন কেটে দেওয়া হয়েছে",
+  "preset_public":"পাবলিক রেঞ্জ 203.0.113.x (অ্যান্ড্রয়েড অটো-পপআপ)",
+  "preset_default":"ফ্যাক্টরি ডিফল্ট 192.168.4.x",
+  "preset_hint":"প্রিসেট শুধু উপরের ঘরগুলো পূরণ করে — প্রয়োগ ও হটস্পট রিস্টার্ট করতে সিস্টেম সেটিংস সেভ করুন চাপুন।",
+  "preset_filled":"ঘরগুলো পূরণ হয়েছে — প্রয়োগ করতে সিস্টেম সেটিংস সেভ করুন চাপুন",
+  "device_control":"ডিভাইস কন্ট্রোল",
+  "reboot_hint":"কোনো সেটিংস না বদলে ডিভাইস রিবুট করুন। সংযুক্ত কাস্টমার ও অ্যাডমিন পেজ কয়েক সেকেন্ডের জন্য বিচ্ছিন্ন হবে।",
+  "reboot_btn":"ডিভাইস রিবুট করুন",
+  "reboot_ok":"রিবুট হচ্ছে... কয়েক সেকেন্ডের মধ্যে ডিভাইস আবার চালু হবে।",
+  "reboot_ok_toast":"ডিভাইস রিবুট হচ্ছে","reboot_failed":"রিবুট ব্যর্থ",
+  "confirm_reboot":"ডিভাইস এখন রিবুট করবেন? কাস্টমাররা সাময়িকভাবে বিচ্ছিন্ন হবেন।",
+  "reset_hint":"ফ্যাক্টরি রিসেট সব কনফিগারেশন (হটস্পট/নেটওয়ার্ক সেটিংস, প্যাকেজ, ভাউচার, পেমেন্ট, পোর্টাল লেখা, অ্যাডমিন পাসওয়ার্ড, সেশন ও ক্লায়েন্ট ইতিহাস) মুছে দেয় এবং ডিভাইস রিবুট করে। হটস্পট আবার 192.168.4.1-এ ফিরে যায় এবং অ্যাডমিন পাসওয়ার্ড হয় \"admin\"।",
+  "factory_reset_btn":"ফ্যাক্টরি রিসেট (সব কনফিগ মুছুন)",
+  "confirm_reset":"ফ্যাক্টরি রিসেট সব সেটিংস, ভাউচার, প্যাকেজ, সেশন ও অ্যাডমিন পাসওয়ার্ড মুছে দেবে এবং 192.168.4.1 ঠিকানায় রিবুট করবে। চালিয়ে যাবেন?",
+  "confirm_reset2":"আপনি কি একদম নিশ্চিত? এটি আর ফিরিয়ে আনা যাবে না।",
+  "reset_ok":"ফ্যাক্টরি রিসেট সম্পন্ন — রিবুট হচ্ছে। রিবুটের পর WiFi FAMHOTSPOT-Diag-এ সংযোগ করে http://192.168.4.1/admin খুলুন (পাসওয়ার্ড: admin)।",
+  "reset_ok_toast":"ফ্যাক্টরি রিসেট — রিবুট হচ্ছে","reset_failed":"ফ্যাক্টরি রিসেট ব্যর্থ"
+ }
+};
+function t(k,fb){
+  const L=TR[curLang]||TR.en;
+  if(L[k]!=null)return L[k];
+  if(TR.en[k]!=null)return TR.en[k];
+  return fb!=null?fb:k;
+}
+function applyLang(lang,rerender){
+  curLang=(String(lang)==='bn')?'bn':'en';
+  document.documentElement.lang=curLang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(!el.hasAttribute('data-en'))el.setAttribute('data-en',el.textContent);
+    el.textContent=t(k,el.getAttribute('data-en'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    const k=el.getAttribute('data-i18n-ph');
+    if(!el.hasAttribute('data-en-ph'))el.setAttribute('data-en-ph',el.placeholder||'');
+    el.placeholder=t(k,el.getAttribute('data-en-ph'));
+  });
+  if(rerender){
+    if(lastStatus)renderStatus(lastStatus);
+    if(!passwordMode&&lastReport)renderReport(lastReport);
+    if(!passwordMode&&packagesCache.length)loadPackageOptions();
+    if(!passwordMode&&voucherMeta.loaded)loadVouchers(true);
+    if(clientsCache.length||sessionsCache.length||historyCache.length){renderClients();renderSessions();renderHistory();}
+    if(blockedCache.length)renderBlocked();
+    if(!passwordMode&&$('packageEditor').children.length&&!packageEditorDirty)renderPackagesEditor();
+    if(lastGenerated.length)renderGenerated();
+    if(lastNet)renderNetStats(lastNet);
+    updateGenTtl();
+    updateLanHint();
+    applyMode(passwordMode,true);
+  }
+}
+
+// ---------------------------------------------------------------- helpers ----
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function isAdminVoucher(code){return /^(ADMN-|PAYM-)/.test(String(code||''))}
+function voucherChip(code){return '<span class="code-chip'+(isAdminVoucher(code)?' admn':'')+'">'+esc(code)+'</span>'}
+function statCard(v,l,cls){return '<div class="stat"><div class="v'+(cls?' '+cls:'')+'">'+v+'</div><div class="l">'+l+'</div></div>'}
+function fmtBytes(b){b=Number(b)||0;if(b>=1048576)return (b/1048576).toFixed(2)+' MB';if(b>=1024)return (b/1024).toFixed(1)+' KB';return b+' B'}
+function fmtDur(m,unlimited){
+  if(unlimited||m===0)return t('unlimited','Unlimited');
+  m=Number(m)||0;
+  if(m>=1440){
+    const d=m/1440;
+    if(Number.isInteger(d))return d+' '+t(d===1?'day':'days_pl',d===1?'day':'days');
+  }
+  if(m>=60){const h=m/60;return (Number.isInteger(h)?h:h.toFixed(1))+' '+t(h===1?'hour':'hours',h===1?'hour':'hours')}
+  return m+' '+t('min','min');
+}
+function fmtRemain(s){if(s<0)return t('unlimited','unlimited');if(s<=0)return t('expired_l','expired');const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return (h>0?h+'h ':'')+(m>0||h>0?m+'m':'')+(h>0?'':sec+'s')}
+function isIPv4(s){
+  s=String(s||'').trim();
+  const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if(!m)return false;
+  for(let i=1;i<=4;i++){if(m[i].length>1&&m[i][0]==='0')return false;if(Number(m[i])>255)return false;}
+  return true;
+}
+function ipToInt(s){const p=String(s||'').trim().split('.').map(Number);return (((p[0]||0)<<24)|((p[1]||0)<<16)|((p[2]||0)<<8)|(p[3]||0))>>>0}
+function maskValid(s){
+  if(!isIPv4(s))return false;
+  const m=ipToInt(s);const inv=(~m)>>>0;
+  if(m===0)return false;
+  if(((inv&((inv+1)>>>0))>>>0)!==0)return false;
+  if(inv<3)return false;
+  return true;
+}
+function ipIsPublicRange(s){
+  if(!isIPv4(s))return false;
+  const p=s.split('.').map(Number),a=p[0],b=p[1],c=p[2];
+  if(a===0||a===10||a===127)return false;
+  if(a>=224)return false;
+  if(a===100&&b>=64&&b<=127)return false;
+  if(a===169&&b===254)return false;
+  if(a===172&&b>=16&&b<=31)return false;
+  if(a===192&&b===168)return false;
+  if(a===192&&b===0&&c===0)return false;
+  if(a===198&&(b===18||b===19))return false;
+  return true;
+}
+function byteLen(s){try{return new TextEncoder().encode(String(s)).length}catch(_){return unescape(encodeURIComponent(String(s))).length}}
+function dvNum(n){return Number(n).toLocaleString('en-US')}
+function fmtDateObj(d){try{return d.toLocaleString('en-GB',{timeZone:'Asia/Dhaka',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(_){return d.toLocaleString()}}
+function fmtEpoch(ep){return ep?fmtDateObj(new Date(Number(ep)*1000)):'\u2014'}
+// Device timestamps from formatIso8601() are UTC ("YYYY-MM-DDTHH:MM:SSZ").
+function fmtUtc(s){
+  if(!s)return '\u2014';
+  let str=String(s);
+  let d=new Date(str);
+  if(isNaN(d.getTime())){
+    if(!/[zZ]|[+-]\d\d:?\d\d$/.test(str))str=str.replace(' ','T')+'Z';
+    d=new Date(str);
+  }
+  if(isNaN(d.getTime()))return s;
+  return fmtDateObj(d);
+}
+function fmtUptime(sec){
+  sec=Math.max(0,Math.floor(Number(sec)||0));
+  const d=Math.floor(sec/86400),h=Math.floor((sec%86400)/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  const p=n=>String(n).padStart(2,'0');
+  return d+'d '+p(h)+':'+p(m)+':'+p(s);
+}
+// Live countdown span: data-rem (seconds remaining at fetch time), data-rem-at
+// (client ms timestamp of the fetch) and data-rem-kind (client|session). The
+// 1 s ticker updates the text in place so remaining time counts down without
+// waiting for the next poll / page reload.
+function remSpan(raw,at,kind){
+  return '<span data-rem="'+Number(raw)+'" data-rem-at="'+(at||Date.now())+'" data-rem-kind="'+kind+'">'+fmtRemain(Number(raw))+'</span>';
+}
+function liveRemainText(raw,at,kind){
+  if(!(raw>=0))return t('unlimited','unlimited');
+  const r=raw-Math.floor((Date.now()-at)/1000);
+  if(r<=0)return kind==='session'?t('expired_l','expired'):'\u2014';
+  return fmtRemain(r);
+}
+function focusInPanel(sel){
+  const a=document.activeElement;
+  if(!a||!a.closest)return false;
+  const root=document.querySelector(sel);
+  return !!(root&&root.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+
+function toast(text,ok){
+  const wrap=$('toastWrap');
+  const el=document.createElement('div');
+  el.className='toast '+(ok?'ok':'err');
+  el.textContent=text;
+  wrap.appendChild(el);
+  setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},3500);
+}
+
+// ---------------------------------------------------------------- auth ----
+// All admin API calls go through one serial queue: the ESP8266 parses each
+// request's headers on its heap (~1.5-2 KB per request) and in WPA2 SoftAP
+// mode only ~5 KB is free, so two overlapping requests can OOM-abort the chip
+// before any handler runs. Queueing here keeps exactly one request in flight
+// no matter how many timers/actions fire at once. An 8 s abort timeout makes
+// sure one stuck request can never wedge the queue for long.
+let apiChain=Promise.resolve();
+function api(path,opts={}){
+  const run=()=>apiRun(path,Object.assign({},opts));
+  const p=apiChain.then(run,run);
+  apiChain=p.catch(()=>{});
+  return p;
+}
+async function apiRun(path,opts={}){
+  const silent=!!opts.silent;
+  delete opts.silent;
+  opts.headers=Object.assign({'Content-Type':'application/x-www-form-urlencoded'},opts.headers||{});
+  opts.credentials='same-origin';
+  let r,timer=null;
+  try{
+    if(typeof AbortController!=='undefined'){
+      const ac=new AbortController();
+      opts.signal=ac.signal;
+      timer=setTimeout(()=>{try{ac.abort()}catch(_){}},8000);
+    }
+    r=await fetch(path,opts);
+  }catch(_){return {status:0,json:null,netErr:true}}
+  finally{if(timer)clearTimeout(timer)}
+  const st=r.status;
+  let j=null;
+  try{j=await r.json()}catch(_){}
+  // HTTP 401 on any authenticated endpoint means the admin session ended
+  // (expired after 1 day or revoked by logout). Login endpoints handle their
+  // own 401 (wrong password) and are excluded.
+  if(r.status===401 && path!=='/admin/api/login' && path!=='/admin/api/logout'){
+    const onDash=$('dashView')&&$('dashView').style.display!=='none';
+    if(!silent && onDash){
+      adminToken=null;
+      try{sessionStorage.removeItem('famadmin')}catch(_){}
+      showLogin();
+      flashMsg($('loginError'),t('session_expired','Session expired — please sign in again'),false,6000);
+    }
+  }
+  return {status:r.status,json:j};
+}
+
+function showLogin(){refreshBusy=false;$('loginView').style.display='block';$('dashView').style.display='none'}
+function showDash(){$('loginView').style.display='none';$('dashView').style.display='block'}
+
+async function doLogin(){
+  const pw=$('loginPassword').value;
+  const {status,json}=await api('/admin/api/login',{method:'POST',body:'password='+encodeURIComponent(pw)});
+  if(status===200&&json&&json.ok){
+    adminToken=json.token||'';
+    try{if(adminToken)sessionStorage.setItem('famadmin',adminToken);else sessionStorage.removeItem('famadmin')}catch(_){}
+    // Apply language + operating mode from the login response itself — no
+    // extra /api/portal request (two overlapping requests can OOM WPA2 mode).
+    if(json.language)applyLang(json.language,true);
+    if(json.open_ap!==undefined||json.password_mode!==undefined)
+      applyMode(json.password_mode===true||json.open_ap===false,true);
+    showDash();refreshAll(false);
+  }else if(status===0){
+    flashMsg($('loginError'),t('device_unreachable','Device unreachable — check your WiFi connection'),false);
+  }else{
+    flashMsg($('loginError'),(json&&json.error)||t('login_failed','Login failed'),false);
+  }
+}
+
+async function doLogout(){
+  try{await api('/admin/api/logout',{method:'POST',silent:true})}catch(_){}
+  adminToken=null;
+  try{sessionStorage.removeItem('famadmin')}catch(_){}
+  refreshBusy=false;
+  showLogin();
+  applyLang(curLang,false);
+}
+
+async function loadBootLang(){
+  try{
+    // Routed through the serial api queue; ?boot=1 returns only the small
+    // language + mode handshake (no branding payload).
+    const {json:j}=await api('/api/portal?boot=1',{silent:true});
+    if(j&&j.ok){
+      if(j.language)applyLang(j.language,false);
+      applyMode(j.password_mode===true||j.open_ap===false,true);
+    }
+  }catch(_){}
+}
+
+async function tryAutoLogin(){
+  try{adminToken=sessionStorage.getItem('famadmin')||null}catch(_){adminToken=null}
+  // Always probe the status endpoint: the 24 h admin session is carried by
+  // the HttpOnly cookie, so a new tab or a page opened after a device reboot
+  // stays signed in even when sessionStorage is empty. Parse the status JSON
+  // and hand it to refreshAll so the dashboard renders from this same
+  // response (no duplicate /admin/api/status request in WPA2 mode).
+  const {status,json:st}=await api('/admin/api/status',{silent:true});
+  if(status===200&&st&&st.ok){
+    adminToken=adminToken||'cookie';
+    applyMode(st.password_mode===true||st.open_ap===false,true);
+    showDash();refreshAll(false,st);
+  }else{
+    adminToken=null;try{sessionStorage.removeItem('famadmin')}catch(_){}
+    showLogin();loadBootLang();
+  }
+}
+
+// --------------------------------------------------------------- panels ----
+// WPA2 password mode (voucher system off) vs Open Network voucher mode.
+// In password mode voucher/portal-only tabs are disabled; the Clients tab
+// keeps Authorize (unauthenticated) and Disconnect (authenticated) only.
+function applyMode(pm,quiet){
+  pm=!!pm;
+  const changed=(pm!==passwordMode);
+  passwordMode=pm;
+  document.querySelectorAll('.tab').forEach(tb=>{
+    const p=tb.dataset.panel;
+    const off=passwordMode&&(p==='vouchers'||p==='packages'||p==='payment'||p==='portal');
+    tb.classList.toggle('disabled',off);
+    tb.setAttribute('aria-disabled',off?'true':'false');
+    tb.title=off?t('tab_locked_hint','Disabled in WPA2 password mode — voucher system is off'):'';
+  });
+  const vc=$('voucherCard');if(vc)vc.style.display=passwordMode?'none':'';
+  const mb=$('modeBanner');if(mb)mb.style.display=passwordMode?'block':'none';
+  const lp=$('loginPortalLink');if(lp)lp.style.display=passwordMode?'none':'';
+  const dp=$('dashPortalBtn');if(dp)dp.style.display=passwordMode?'none':'';
+  const active=document.querySelector('.tab.active');
+  if(passwordMode&&active&&active.classList.contains('disabled')){
+    const d=document.querySelector('.tab[data-panel="dashboard"]');
+    if(d){showPanel(d);return;}
+  }
+  if(changed&&!quiet){
+    if(clientsCache.length)renderClients();
+    if(passwordMode)closeAddClient();
+  }
+}
+
+function showPanel(el){
+  if(!el||el.classList.contains('disabled'))return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  $('panel-'+el.dataset.panel).classList.add('active');
+  const p=el.dataset.panel;
+  if(p==='dashboard'){refreshAll(false);}
+  if(p==='vouchers'){loadVouchers();}
+  if(p==='clients'){loadClients();}
+  if(p==='macs'){loadBlocked();}
+  if(p==='payment'){loadPayment();}
+  if(p==='packages'){loadPackagesEditor();}
+  if(p==='portal'){loadPortal();}
+  if(p==='settings'){
+    (async()=>{try{await loadSettings();await loadLog();await loadStorage();}catch(_){}})();
+  }
+  if(p==='network'){loadNetworkStatus();}
+}
+
+// Show a transient success/error message. The bar is hidden by default and
+// only appears while a message is set; it auto-hides after `ms` so no
+// permanent green/red bar is ever left on screen.
+function flashMsg(el,text,ok,ms){
+  if(!el)return;
+  el.textContent=text;
+  el.classList.remove('ok','err');
+  el.classList.add(ok?'ok':'err');
+  if(el._t)clearTimeout(el._t);
+  el._t=setTimeout(()=>{el.classList.remove('ok','err');el.textContent='';},ms||4000);
+}
+
+// ------------------------------------------------------------- dashboard ----
+// Live reload for the current view. No full-page reload is ever performed:
+// every panel's data is re-fetched through the JSON API and re-rendered in
+// place. `manual===true` (header Refresh button) shows a transient toast.
+// Fetch the dashboard status + report and render both in place. Returns false
+// when the device is unreachable (or the request was OOM-aborted) so callers
+// can stop queueing further requests behind a dead link.
+async function loadDashboard(preloadedStatus){
+  let st=preloadedStatus||null;
+  if(!st||!st.ok){
+    const r=await api('/admin/api/status');
+    st=r.json;
+    if(r.netErr||!st||!st.ok){
+      toast(t('device_unreachable','Device unreachable — check your WiFi connection'),false);
+      return false;
+    }
+  }
+  applyMode(st.password_mode===true||st.open_ap===false,true);
+  renderStatus(st);
+  if(!passwordMode){
+    const {json:rp}=await api('/admin/api/report');
+    if(rp&&rp.ok)renderReport(rp);
+  }
+  return true;
+}
+
+async function refreshAll(manual,preloadedStatus){
+  if(refreshBusy){
+    if(manual===true)toast(t('refresh_busy','Refresh already in progress'),false);
+    return;
+  }
+  refreshBusy=true;
+  const btn=$('refreshBtn');
+  if(btn)btn.disabled=true;
+  try{
+    const active=document.querySelector('.tab.active');
+    const p=active?active.dataset.panel:'dashboard';
+    // Fetch sequentially (one response at a time). The ESP8266 only has ~8 KB
+    // of free heap; firing every panel request in parallel exhausted the heap
+    // while a response was being built (AsyncWebServerResponse::addHeader
+    // allocation failure → soft reset). Sequential reloads are still live and
+    // in-place, just memory-safe.
+    if(p==='dashboard'){
+      // Device unreachable / OOM-aborted request: stop the queue here.
+      // Queueing report/packages behind a dead request just wedges the UI.
+      if(!(await loadDashboard(preloadedStatus)))return;
+    }
+    if(!passwordMode){try{await loadPackageOptions();}catch(_){}}
+    if(p==='vouchers'&&!passwordMode){await loadVouchers(true);}
+    else if(p==='clients'){await loadClients();}
+    else if(p==='macs'){await loadBlocked();}
+    else if(p==='payment'&&!passwordMode){await loadPayment();}
+    else if(p==='network'){await loadNetworkStatus();}
+    else if(p==='portal'&&!passwordMode){await loadPortal();}
+    else if(p==='settings'){await loadSettings();await loadLog();await loadStorage();}
+    else if(p==='packages'&&!passwordMode){await loadPackagesEditor();}
+    if(manual===true)toast(t('refreshed','Refreshed'),true);
+  }finally{
+    refreshBusy=false;
+    if(btn)btn.disabled=false;
+  }
+}
+
+function renderReport(rp){
+  lastReport=rp;
+  $('voucherStats').innerHTML=
+    statCard(rp.total_generated,t('v_generated','Generated'))+
+    statCard(rp.unused_vouchers,t('v_unused','Unused'))+
+    statCard(rp.total_used,t('v_used','Used'))+
+    statCard(rp.expired_vouchers,t('v_expired','Expired'))+
+    statCard(rp.revoked_vouchers,t('v_suspended','Suspended'))+
+    statCard(rp.today_issued,t('v_today_issued','Issued Today'))+
+    statCard(rp.today_redeemed,t('v_today_redeemed','Redeemed Today'))+
+    statCard(rp.clock_valid?t('clock_ok','OK'):t('clock_not_synced','Not synced'),t('v_clock','Clock'),rp.clock_valid?'':'warn');
+  let tp='<div class="subhead">'+t('per_package','Per Package')+'</div><table><thead><tr><th>'+t('th_package','Package')+'</th><th>'+t('th_price','Price')+'</th><th>'+t('th_issued','Issued')+'</th><th>'+t('th_redeemed','Redeemed')+'</th></tr></thead><tbody>';
+  (rp.top_packages||[]).forEach(p=>{tp+='<tr><td>'+esc(p.name)+'</td><td>\u09F3'+p.price_taka+'</td><td>'+p.issued+'</td><td>'+p.redeemed+'</td></tr>'});
+  if(!(rp.top_packages||[]).length)tp+='<tr><td colspan="4" style="color:var(--gray)">'+t('no_packages','No packages')+'</td></tr>';
+  tp+='</tbody></table>';
+  $('topPackages').innerHTML=tp;
+}
+
+function renderStatus(st){
+  lastStatus=st;
+  // Mode comes from the device config (status carries open_ap/password_mode).
+  const pm=(st.password_mode===true)||(st.open_ap===false)||(st.open_ap===0);
+  applyMode(pm,true);
+  const heapCls=st.free_heap<8192?'no':(st.free_heap<12288?'warn':'ok');
+  const fsPct=st.fs_total?Math.round(st.fs_used/st.fs_total*100):0;
+  uptimeBase=Number(st.uptime_seconds)||0;uptimeAt=Date.now();
+  clockBase=(st.clock_valid&&st.clock_epoch)?Number(st.clock_epoch):null;clockAt=Date.now();
+  $('sysStats').innerHTML=
+    statCard(st.internet?t('st_on','Connected'):t('st_off','Offline'),t('st_internet','Internet'),st.internet?'ok':'no')+
+    statCard(st.sta_connected?esc(st.sta_ssid||t('st_on','Connected')):t('st_disconnected','Disconnected'),t('st_upstream','Upstream Router'),st.sta_connected?'ok':'no')+
+    statCard(st.ap_running?t('st_running','Running'):t('st_disabled','Disabled'),t('st_hotspot','Hotspot'),st.ap_running?'ok':'no')+
+    statCard(st.ap_clients,t('st_ap_clients','AP Clients'))+
+    statCard(st.auth_entries,t('st_auth_clients','Authenticated Clients'))+
+    statCard(st.live_sessions,t('st_live_sessions','Live Sessions'))+
+    statCard('<span id="uptimeLive">'+esc(st.uptime)+'</span>',t('st_uptime','Uptime'))+
+    statCard(fmtBytes(st.free_heap),t('st_free_heap','Free Heap'),heapCls)+
+    statCard(fsPct+'%',t('st_flash','Flash Storage')+' ('+fmtBytes(st.fs_used)+' / '+fmtBytes(st.fs_total)+')')+
+    statCard(st.napt_active?t('st_active','Active'):t('st_inactive','Inactive'),t('st_nat','NAT'),st.napt_active?'ok':'no')+
+    statCard(st.dhcp_running?t('st_running','Running'):t('st_stopped','Stopped'),t('st_dhcp','DHCP Server'),st.dhcp_running?'ok':'no')+
+    statCard(st.dns_blocked,t('st_dns_blocked','DNS Blocked'));
+
+  $('diagStats').innerHTML=
+    statCard(fmtBytes(st.min_free_heap),t('min_free_heap','Min Free Heap'),st.min_free_heap<6144?'no':'')+
+    statCard(fmtBytes(st.max_free_block),t('max_free_block','Max Free Block'))+
+    statCard(st.heap_fragmentation+'%',t('heap_frag','Heap Fragmentation'))+
+    statCard(fmtBytes(st.free_stack),t('free_stack','Free Stack'))+
+    statCard(st.cpu_mhz+' MHz',t('cpu','CPU'))+
+    statCard(fmtBytes(st.sketch_size),t('sketch_size','Sketch Size'))+
+    statCard(fmtBytes(st.free_sketch),t('free_sketch','Free Sketch Space'))+
+    statCard(fmtBytes(st.flash_size),t('flash_size','Flash Size'))+
+    statCard(fmtBytes(st.flash_real_size),t('real_flash','Real Flash Size'))+
+    statCard('0x'+(Number(st.chip_id)||0).toString(16).toUpperCase(),t('chip_id','Chip ID'))+
+    statCard(st.clock_valid?t('valid','Valid'):t('clock_not_synced','Not synced'),t('d_clock','Clock'))+
+    statCard(esc(st.clock_policy==='deny'?t('deny_l','Deny'):t('allow_l','Allow')),t('clock_policy_l','Clock Policy'));
+
+  const clk=st.clock_valid
+    ? t('utc_l','UTC')+' <span id="clkUtc">'+esc(st.clock_iso)+'</span> &nbsp;\u2192&nbsp; '+t('dhaka_l','Dhaka')+' <b id="clkDhaka">'+fmtUtc(st.clock_iso)+'</b>'
+    : t('d_clock_unsync','Not synchronized (NTP requires the upstream router to be connected). Policy: ')+(st.clock_policy==='deny'?t('d_deny_v','deny voucher validity'):t('d_allow_v','allow without validity check'));
+  $('diagTable').innerHTML=
+    '<table><tbody>'+
+    '<tr><td style="color:var(--gray);width:190px">'+t('d_clock','Clock')+' ('+esc(st.timezone||'Asia/Dhaka')+')</td><td>'+clk+'</td></tr>'+
+    (passwordMode?'':'<tr><td style="color:var(--gray)">'+t('d_vouchers','Vouchers (total / unused / used / suspended / expired)')+'</td><td>'+st.total_vouchers+' / '+st.unused_vouchers+' / '+st.used_vouchers+' / '+st.revoked_vouchers+' / '+st.expired_vouchers+'</td></tr>')+
+    '<tr><td style="color:var(--gray)">'+t('d_dns','DNS queries (total / forwarded / blocked)')+'</td><td>'+st.dns_total+' / '+st.dns_forwarded+' / '+st.dns_blocked+'</td></tr>'+
+    '<tr><td style="color:var(--gray)">'+t('d_napt','NAPT table (used / max / recycled)')+'</td><td>'+(st.napt_used!==undefined?st.napt_used:'\u2014')+' / '+(st.napt_max||'\u2014')+' / '+(st.napt_evicted||0)+'</td></tr>'+
+    '<tr><td style="color:var(--gray)">'+t('d_sta','STA IP / Gateway / Subnet')+'</td><td class="mono">'+(esc(st.sta_ip)||'\u2014')+' / '+(esc(st.sta_gateway)||'\u2014')+' / '+(esc(st.sta_subnet)||'\u2014')+'</td></tr>'+
+    '<tr><td style="color:var(--gray)">'+t('d_hotspot','Hotspot SSID / IP')+'</td><td>'+esc(st.ap_ssid||'\u2014')+' / <span class="mono">'+esc(st.ap_ip||'\u2014')+'</span></td></tr>'+
+    '<tr><td style="color:var(--gray)">'+t('d_mac','Device MAC')+'</td><td class="mono">'+esc(st.sta_mac||'\u2014')+'</td></tr>'+
+    '<tr><td style="color:var(--gray)">'+t('d_reset','Last reset')+'</td><td>'+esc(st.reset_reason||'\u2014')+' <span style="color:var(--gray)">('+esc(st.reset_info||'')+')</span></td></tr>'+
+    '<tr><td style="color:var(--gray)">'+t('d_sdk','SDK / Arduino Core')+'</td><td>'+esc(st.sdk_version||'\u2014')+' / '+esc(st.core_version||'\u2014')+'</td></tr>'+
+    '</tbody></table>';
+}
+
+// --------------------------------------------------------------- network ----
+let scanCache=[];
+let lastScanSsid=null;
+
+function rssiQuality(rssi){
+  if(rssi>=0)return 0;
+  const q=(rssi+90)/40*100;
+  return Math.max(0,Math.min(100,Math.round(q)));
+}
+function netDot(ok){return '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+(ok?'var(--green)':'var(--red)')+';margin-right:6px"></span>';}
+
+async function loadNetworkStatus(){
+  if(_loading.net)return;
+  _loading.net=true;
+  try{
+    const {json:j}=await api('/admin/api/network/status');
+    if(!j||!j.ok)return;
+    lastNet=j;
+    renderNetStats(j);
+    fillNetForm(j,false);
+  }finally{_loading.net=false;}
+}
+
+function renderNetStats(j){
+  const q=rssiQuality(j.sta_rssi);
+  const bar=$('rssiBar');
+  if(bar){bar.style.width=q+'%';bar.style.background=q>66?'var(--green)':q>33?'var(--amber)':'var(--red)';}
+  const ns=$('netStats');
+  if(!ns)return;
+  ns.innerHTML=
+    '<div class="stat"><div class="v '+(j.sta_connected?'ok':'no')+'">'+(j.sta_connected?t('st_on','Connected'):t('st_disconnected','Disconnected'))+'</div><div class="l">'+t('stat_main_internet','Main Internet')+'</div></div>'+
+    '<div class="stat"><div class="v">'+esc(j.sta_ssid||'\u2014')+'</div><div class="l">'+t('stat_upstream_ssid','Upstream SSID')+'</div></div>'+
+    '<div class="stat"><div class="v">'+(j.sta_rssi<0?j.sta_rssi+' dBm':'\u2014')+'</div><div class="l">'+t('stat_signal','Signal')+'</div></div>'+
+    '<div class="stat"><div class="v mono" style="font-size:0.9rem">'+(esc(j.sta_ip)||'\u2014')+'</div><div class="l">'+t('stat_upstream_ip','Upstream IP')+'</div></div>'+
+    '<div class="stat"><div class="v">'+esc(j.ap_ssid||'\u2014')+'</div><div class="l">'+t('stat_hotspot_ssid','Hotspot SSID')+'</div></div>'+
+    '<div class="stat"><div class="v mono" style="font-size:0.9rem">'+esc(j.ap_ip||'\u2014')+'</div><div class="l">'+t('stat_hotspot_ip','Hotspot IP')+'</div></div>'+
+    '<div class="stat"><div class="v">'+j.ap_clients+' / '+(j.ap_max_clients||4)+'</div><div class="l">'+t('stat_ap_clients','AP Clients')+'</div></div>'+
+    '<div class="stat"><div class="v">ch '+esc(j.ap_channel||'\u2014')+'</div><div class="l">'+t('stat_hotspot_ch','Hotspot Channel')+'</div></div>'+
+    '<div class="stat"><div class="v '+(j.dhcp_running?'ok':'no')+'">'+(j.dhcp_running?t('st_running','Running'):t('st_stopped','Stopped'))+'</div><div class="l">'+t('stat_dhcp','DHCP')+'</div></div>'+
+    '<div class="stat"><div class="v '+(j.napt_active?'ok':'no')+'">'+(j.napt_active?t('st_active','Active'):t('st_inactive','Inactive'))+'</div><div class="l">'+t('st_nat','NAT')+'</div></div>';
+  const macEl=$('espMac');
+  if(macEl){const mac=j.sta_mac||'';if(macEl.dataset.mac!==mac){macEl.dataset.mac=mac;macEl.value=mac||'\u2014';}}
+  const hs=$('hsSsid');
+  if(hs&&!netFormDirty&&document.activeElement!==hs)hs.value=j.ap_ssid||'';
+  if(!netFormDirty&&document.activeElement!==$('hsChannel'))$('hsChannel').value=j.ap_channel||1;
+  if(!netFormDirty&&document.activeElement!==$('hsMax'))$('hsMax').value=j.ap_max_clients||4;
+  const sel=$('hsOpen');
+  if(!netFormDirty&&sel){if(String(j.ap_open)==='true')sel.value='true';else if(sel.value==='true')sel.value='false';}
+  toggleHsPw();
+  if(!netFormDirty)applyMode(j.ap_open===false,true);
+}
+
+// Fill the upstream (STA) static-IP fields from a status/settings object.
+// Only overwrites fields when the user is not editing them (force=true on
+// initial load/settings reload).
+function fillNetForm(j,force){
+  if(!j)return;
+  if(!force&&netFormDirty)return;
+  const cb=$('staStatic');
+  if(cb)cb.checked=!!j.sta_static;
+  const okIp=v=>{v=String(v||'').trim();return (isIPv4(v)&&v!=='0.0.0.0')?v:'';};
+  const setv=(id,v)=>{const el=$(id);if(el&&(force||document.activeElement!==el))el.value=v;};
+  setv('staIp',okIp(j.sta_static_ip));
+  setv('staGw',okIp(j.sta_static_gateway));
+  setv('staMask',maskValid(j.sta_static_subnet)?String(j.sta_static_subnet):'255.255.255.0');
+  setv('staDns',isIPv4(j.sta_static_dns)?String(j.sta_static_dns):'0.0.0.0');
+  if(force)netFormDirty=false;
+  toggleStaStatic();
+}
+function toggleStaStatic(){
+  const cb=$('staStatic');
+  if(!cb)return;
+  $('staStaticWrap').style.display=cb.checked?'block':'none';
+}
+function markNetDirty(){netFormDirty=true}
+
+// Mirrors networkSettingsValidate() in Config.cpp for upstream static fields.
+function checkStaStatic(ip,gw,mask,dns){
+  if(!isIPv4(ip))return t('err_sta_ip','Upstream static IP must be a valid a.b.c.d address');
+  const a=ip.split('.').map(Number);
+  if(a[0]===0||a[0]===127||a[0]>=224)return t('err_sta_ip_bad','Upstream static IP is invalid');
+  if(!maskValid(mask))return t('err_sta_mask','Upstream static subnet mask is invalid (e.g. 255.255.255.0)');
+  const ipw=ipToInt(ip),mw=ipToInt(mask),net=(ipw&mw)>>>0,bc=(net|((~mw)>>>0))>>>0;
+  if(ipw===net||ipw===bc)return t('err_sta_net_bc','Upstream static IP cannot be the network or broadcast address');
+  if(!isIPv4(gw)||gw==='0.0.0.0')return t('err_sta_gw','Upstream static gateway is required');
+  const gww=ipToInt(gw);
+  if(((gww&mw)>>>0)!==net)return t('err_sta_gw_sub','Upstream static gateway must be inside the same subnet');
+  if(gw===ip)return t('err_sta_gw_eq','Upstream static gateway cannot equal the static IP');
+  if(!isIPv4(dns))return t('err_sta_dns','Upstream static DNS must be a.b.c.d (0.0.0.0 = gateway)');
+  const d=dns.split('.').map(Number);
+  if(d[0]===127||d[0]>=224)return t('err_sta_dns_bad','Upstream static DNS is invalid (use 0.0.0.0 = gateway)');
+  return '';
+}
+
+function toggleHsPw(){
+  const open=$('hsOpen').value==='true';
+  $('hsPwWrap').style.display=open?'none':'block';
+}
+$('hsOpen').addEventListener('change',function(){markNetDirty();toggleHsPw();});
+['hsSsid','hsPsk','hsChannel','hsMax'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',markNetDirty);});
+
+function netMsg(id,text,ok){flashMsg($(id),text,ok,6000);}
+
+function copyEspMac(){
+  const el=$('espMac');
+  const mac=el?(el.dataset.mac||''):'';
+  if(!mac)return;
+  const good=()=>toast(t('mac_copied','MAC address copied'),true);
+  const bad=()=>toast(t('copy_failed','Copy failed — select and copy manually'),false);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(mac).then(good).catch(bad);
+  }else{
+    try{
+      const ta=document.createElement('textarea');ta.value=mac;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);ok?good():bad();
+    }catch(_){bad()}
+  }
+}
+
+async function saveHotspot(){
+  const ssid=$('hsSsid').value.trim();
+  const open=$('hsOpen').value;
+  const psk=open==='true'?'':$('hsPsk').value;
+  const ch=parseInt($('hsChannel').value,10)||1;
+  const mc=parseInt($('hsMax').value,10)||4;
+  if(!ssid){netMsg('hsMsg',t('hs_need_name','Hotspot name cannot be empty'),false);return;}
+  if(open==='false'&&(psk.length<8||psk.length>31)){netMsg('hsMsg',t('hs_need_pw','Secured mode needs a password of 8-31 characters'),false);return;}
+  if(ch<1||ch>13){netMsg('hsMsg',t('err_channel','Channel must be 1-13'),false);return;}
+  if(mc<1||mc>4){netMsg('hsMsg',t('err_maxclients','Max clients must be 1-4'),false);return;}
+  const body='ap_ssid='+encodeURIComponent(ssid)+'&ap_psk='+encodeURIComponent(psk)+'&open='+open+'&channel='+ch+'&max_clients='+mc;
+  const {status,json}=await api('/admin/api/hotspot/change',{method:'POST',body});
+  if(status===200&&json&&json.ok){
+    netFormDirty=false;
+    const pm=(json.password_mode===true)||(json.open_ap===false);
+    applyMode(pm,true);
+    if(lastStatus){lastStatus.password_mode=pm;lastStatus.open_ap=!pm;renderStatus(lastStatus);}
+    const modeMsg=pm
+      ?t('hs_saved_pw','Hotspot saved — restarting with WPA2 password. Reconnect using the new password; voucher tabs are off, approve clients in Clients.')
+      :t('hs_saved_open','Hotspot saved — restarting as Open Network. Reconnect; voucher portal, vouchers and packages are back on.');
+    netMsg('hsMsg',modeMsg+' "'+json.new_ap_ssid+'" ('+json.ap_ip+', ch '+json.channel+', max '+json.max_clients+').',true);
+    toast(pm?t('mode_changed_pw','Password mode ON — vouchers disabled'):t('mode_changed_open','Voucher mode ON — vouchers and packages enabled'),true);
+    $('hsPsk').value='';
+    if(lastNet)lastNet.ap_open=!pm;
+    if(clientsCache.length)renderClients();
+    if(pm)closeAddClient();
+    loadNetworkStatus();
+  }else{
+    netMsg('hsMsg',(json&&json.error)||t('save_failed','Save failed'),false);
+  }
+}
+
+async function scanNetworks(){
+  const st=$('scanStatus');
+  const sel=$('scanSelect');
+  const btn=$('scanBtn');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  st.textContent='Scanning...';
+  sel.innerHTML='<option value="">Scanning...</option>';
+  // Arm the scan (POST returns 202 immediately; the device scans in the
+  // background — a synchronous scan would hang the request handler). If the
+  // arm request itself fails, retry once before giving up: a single dropped
+  // connection must not leave the UI stuck in "Scanning...".
+  let armed=false;
+  for(let a=0;a<2&&!armed;a++){
+    const {status:ps}=await api('/admin/api/wifi-scan',{method:'POST'});
+    if(ps===200||ps===202){armed=true;break;}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  if(!armed){st.textContent='Scan failed — device busy, tap Scan again';sel.innerHTML='<option value="">Scan failed</option>';btn.disabled=false;return;}
+  // Poll until the device reports results (or give up after ~20 s).
+  // Transient failures are retried: while the async scan is running the
+  // ESP's free heap dips and the low-heap guard may abort a poll (the
+  // connection is reset) — that is not a failed scan.
+  let netErrs=0;
+  for(let i=0;i<40;i++){
+    await new Promise(r=>setTimeout(r,500));
+    const {json:j}=await api('/admin/api/wifi-scan');
+    if(!j){
+      if(++netErrs<6){st.textContent='Scanning... ('+(i*0.5+0.5).toFixed(0)+'s, retrying)';continue;}
+      st.textContent='Scan failed — device busy, tap Scan again';sel.innerHTML='<option value="">Scan failed</option>';btn.disabled=false;return;
+    }
+    netErrs=0;
+    if(j.state==='ready'){
+      scanCache=j.networks||[];
+      st.textContent=j.count?j.count+' network(s) found':'0 network(s) found — tap Scan again';
+      sel.innerHTML='<option value="">'+(j.count?'— select a network —':'— no networks, try again —')+'</option>';
+      for(const n of scanCache){
+        const o=document.createElement('option');
+        o.value=n.ssid;
+        o.textContent=n.ssid+'  ('+n.encryption+', ch '+n.channel+', '+n.rssi+' dBm)';
+        sel.appendChild(o);
+      }
+      if(scanCache.length)sel.selectedIndex=1;   // auto-select strongest
+      lastScanSsid=null;
+      scanPicked(sel);
+      btn.disabled=false;
+      return;
+    }
+    if(j.state==='idle'&&i>2){st.textContent='Scan failed — tap Scan again';sel.innerHTML='<option value="">Scan failed</option>';btn.disabled=false;return;}
+    st.textContent='Scanning... ('+(i*0.5+0.5).toFixed(0)+'s)';
+  }
+  st.textContent='Scan timed out — tap Scan again';
+  sel.innerHTML='<option value="">Scan timed out</option>';
+  btn.disabled=false;
+}
+
+function scanPicked(sel){
+  const ssid=sel.value;
+  if(ssid===lastScanSsid)return;
+  lastScanSsid=ssid;
+  const n=scanCache.find(x=>x.ssid===ssid);
+  if(n&&n.encryption==='Open'){
+    $('staPsk').value='';
+    $('staPsk').placeholder='Open network — no password needed';
+  }else{
+    $('staPsk').placeholder='Network password';
+  }
+}
+
+async function testConnection(){
+  const ssid=$('scanSelect').value.trim();
+  const psk=$('staPsk').value;
+  const btn=$('testBtn');
+  if(!ssid){netMsg('netMsg','Scan and select a network first',false);return;}
+  if(btn.disabled)return;
+  btn.disabled=true;
+  netMsg('netMsg','Testing connection to "'+ssid+'" ... (up to ~10 s)',true);
+  const body='ssid='+encodeURIComponent(ssid)+'&psk='+encodeURIComponent(psk);
+  const arm=await api('/admin/api/network/test',{method:'POST',body});
+  if(arm.status!==200&&arm.status!==202){
+    btn.disabled=false;
+    netMsg('netMsg','\u2717 '+(arm.json&&arm.json.error?arm.json.error:'Test could not start')+(arm.netErr?' (no response)':''),false);
+    return;
+  }
+  let j=null;
+  for(let i=0;i<16;i++){
+    await new Promise(res=>setTimeout(res,700));
+    const r=await api('/admin/api/network/test',{method:'GET'});
+    if(r.json&&r.json.state==='done'){j=r.json;break;}
+    if(r.json&&r.json.state==='idle'){break;}
+  }
+  btn.disabled=false;
+  if(!j||j.state!=='done'){j={ok:false,error:'No result from device - tap Test again'};}
+  if(j&&j.ok){netMsg('netMsg','\u2713 '+(j.message||'Connection successful!')+' — press Save & Reconnect to keep it.',true);}
+  else{netMsg('netMsg','\u2717 '+(j&&j.error?j.error:'Test failed')+(j&&j.status_code!=null?' (status '+j.status_code+')':''),false);}
+}
+
+async function saveNetwork(){
+  const ssid=$('scanSelect').value.trim();
+  const psk=$('staPsk').value;
+  if(!ssid){netMsg('netMsg',t('net_need_ssid','Scan and select a network first'),false);return;}
+  const sp=new URLSearchParams({ssid:ssid,psk:psk,reconnect:'yes'});
+  if($('staStatic').checked){
+    const ip=$('staIp').value.trim();
+    const gw=$('staGw').value.trim();
+    const mask=$('staMask').value.trim()||'255.255.255.0';
+    const dns=$('staDns').value.trim()||'0.0.0.0';
+    const err=checkStaStatic(ip,gw,mask,dns);
+    if(err){netMsg('netMsg',err,false);return;}
+    sp.set('sta_static','true');
+    sp.set('sta_ip',ip);
+    sp.set('sta_gateway',gw);
+    sp.set('sta_subnet',mask);
+    sp.set('sta_dns',dns);
+  }else{
+    sp.set('sta_static','false');
+  }
+  const {status,json}=await api('/admin/api/network/save',{method:'POST',body:sp.toString()});
+  if(status===200&&json&&json.ok){
+    netFormDirty=false;
+    const mode=(json.saved&&json.saved.sta_static)?t('sta_mode_static','static IP'):'DHCP';
+    netMsg('netMsg','\u2713 '+t('sta_saved','Saved. STA reconnecting to')+' "'+(json.saved?json.saved.sta_ssid:ssid)+'" ('+mode+') — '+t('net_status_note','status refreshes every 10 s.'),true);
+    toast(t('net_saved_toast','Upstream router saved'),true);
+    $('staPsk').value='';
+    loadNetworkStatus();
+  }else{
+    netMsg('netMsg',(json&&json.error)||t('save_failed','Save failed'),false);
+  }
+}
+
+// -------------------------------------------------------------- vouchers ----
+function fmtTtlInput(m){
+  m=Number(m)||0;
+  if(m===0)return {v:'0',u:'unlimited'};
+  if(m%1440===0)return {v:String(m/1440),u:'days'};
+  return {v:String(m),u:'minutes'};
+}
+function setGenCount(n){$('genCount').value=n}
+function updateGenTtl(){
+  const mode=$('genTtlMode').value;
+  const wrap=$('genTtlWrap');
+  if(wrap)wrap.style.display=(mode==='custom')?'flex':'none';
+  const unitEl=$('genTtlUnit'),inp=$('genTtl');
+  if(unitEl&&inp){
+    if(unitEl.value==='days'){inp.min='1';inp.max='3650';if(!(parseInt(inp.value,10)>=1&&parseInt(inp.value,10)<=3650))inp.value='1';}
+    else{inp.min='1';inp.max='32767';if(!(parseInt(inp.value,10)>=1))inp.value='60';}
+  }
+  genTtlModePrev=mode;
+}
+async function loadPackageOptions(){
+  if(_loading.pkgOpt)return;
+  _loading.pkgOpt=true;
+  try{
+    const {json}=await api('/admin/api/packages');
+    if(!json||!json.ok)return;
+    packagesCache=json.packages||[];
+    const sel=$('genPackage');
+    const prev=sel.value;   // remember the current choice across reloads
+    sel.innerHTML='';
+    packagesCache.forEach(p=>{
+      const o=document.createElement('option');
+      o.value=p.id;
+      const dur=(p.unlimited||p.ttl_minutes===0)?t('unlimited','Unlimited'):fmtDur(p.ttl_minutes);
+      o.textContent=p.name+' ('+dur+', \u09F3'+p.price_taka+')';
+      sel.appendChild(o);
+    });
+    if(prev&&packagesCache.some(p=>String(p.id)===prev))sel.value=prev;
+    else if(packagesCache.length)sel.selectedIndex=0;
+    if($('packageEditor')&&$('packageEditor').children.length&&!packageEditorDirty)renderPackagesEditor();
+  }finally{_loading.pkgOpt=false;}
+}
+
+async function generateVouchers(){
+  const pid=$('genPackage').value;
+  const count=parseInt($('genCount').value,10)||0;
+  const mode=$('genTtlMode').value;
+  const ttlValRaw=$('genTtl').value.trim();
+  const ttlVal=parseInt(ttlValRaw,10);
+  const unit=$('genTtlUnit').value;
+  const days=parseInt($('genValid').value,10)||0;
+  const msg=$('genMsg');
+  if(!pid){flashMsg(msg,t('gen_need_pkg','Select a package first'),false);return}
+  if(count<1||count>50){flashMsg(msg,t('gen_count_err','Count must be 1-50'),false);return}
+  let qs='package_id='+encodeURIComponent(pid)+'&count='+count;
+  if(mode==='unlimited'){
+    qs+='&ttl_unlimited=1';
+  }else if(mode==='custom'){
+    if(!/^\d+$/.test(ttlValRaw)||!(ttlVal>=1)){flashMsg(msg,t('gen_ttl_err','Custom duration must be 1 or more'),false);return}
+    if(unit==='days'){
+      if(ttlVal>3650){flashMsg(msg,t('gen_ttl_max_d','Custom duration max 3650 days — choose Unlimited for longer'),false);return}
+    }else{
+      if(ttlVal>32767){flashMsg(msg,t('gen_ttl_max','Custom duration max 32767 minutes or 3650 days'),false);return}
+    }
+    qs+='&ttl_value='+ttlVal+'&ttl_unit='+encodeURIComponent(unit);
+  }
+  if(!(days>=0&&days<=255)){flashMsg(msg,t('gen_valid_err','Validity must be 0-255 days'),false);return}
+  if(days>0)qs+='&valid_days='+days;
+  const {status,json}=await api('/admin/api/vouchers?'+qs,{method:'POST'});
+  if(status===200&&json&&json.ok){
+    lastGenerated=json.generated||[];
+    const dur=lastGenerated.length?fmtDur(lastGenerated[0].duration_minutes,lastGenerated[0].unlimited):'';
+    flashMsg(msg,t('gen_done','Generated')+' '+json.count+' '+t('gen_vouchers_word','voucher(s)')+' ('+dur+')'+(json.valid_days?(' — '+t('gen_valid_for','valid')+' '+json.valid_days+' '+t('days_pl','day(s)')):''),true);
+    toast(t('gen_done','Generated')+' '+json.count+' '+t('gen_vouchers_word','voucher(s)'),true);
+    renderGenerated();
+    loadVouchers(true);
+    refreshAll(false);
+  }else{
+    flashMsg(msg,(json&&json.error)||t('gen_failed','Generation failed'),false);
+  }
+}
+
+function renderGenerated(){
+  $('genCodes').innerHTML=lastGenerated.map(g=>{
+    const dur=g.unlimited?t('unlimited','Unlimited'):fmtDur(g.duration_minutes);
+    return '<span class="gc"><span class="code-chip">'+esc(g.code)+'</span><small>'+esc(g.package)+' \u00B7 \u09F3'+g.price_taka+' \u00B7 '+dur+(g.valid_days?' \u00B7 '+g.valid_days+t('d_short','d'):'')+'</small></span>';
+  }).join('');
+  $('genTools').style.display=lastGenerated.length?'flex':'none';
+}
+
+function copyText(text,okMsg,failMsg){
+  const done=ok=>{if(ok){toast(okMsg||'Copied',true)}else{flashMsg($('genMsg'),failMsg||'Copy failed — select and copy manually',false)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>done(true)).catch(()=>done(false));
+  }else{
+    try{
+      const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);done(ok);
+    }catch(_){done(false)}
+  }
+}
+function copyGenerated(){
+  if(!lastGenerated.length)return;
+  copyText(lastGenerated.map(g=>g.code).join('\n'),'Copied '+lastGenerated.length+' code(s)');
+}
+
+function downloadText(filename,text,mime){
+  const blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
+function stamp(){const d=new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())}
+
+function exportGeneratedCsv(){
+  if(!lastGenerated.length)return;
+  let csv='Code,Package,Price (BDT),Duration,Duration (min),Unlimited,Validity (days)\r\n';
+  lastGenerated.forEach(g=>{
+    const dur=g.unlimited?'Unlimited':fmtDur(g.duration_minutes);
+    csv+=[csvCell(g.code),csvCell(g.package),g.price_taka,csvCell(dur),g.duration_minutes,g.unlimited?'yes':'no',g.valid_days].join(',')+'\r\n';
+  });
+  downloadText('famhotspot-vouchers-'+stamp()+'.csv',csv,'text/csv;charset=utf-8');
+  toast(t('csv_downloaded','CSV downloaded'),true);
+}
+
+// --- Voucher card printing (Bangla labels + offline QR auto-connect) --------
+// Minimal QR encoder: byte mode, ECC level L, versions 1-6 (up to 134 bytes).
+// Plenty for http://<hotspot-ip>/?v=XXXX-XXXX (~31-35 bytes). No network or
+// external library needed; prints as crisp vector SVG.
+var QR_L={1:{ec:7,blocks:[19]},2:{ec:10,blocks:[34]},3:{ec:15,blocks:[55]},4:{ec:20,blocks:[80]},5:{ec:26,blocks:[108]},6:{ec:18,blocks:[68,68]}};
+var QR_ALIGN={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34]};
+var QR_EXP=null,QR_LOG=null;
+function qrInitGf(){
+  if(QR_EXP)return;
+  QR_EXP=new Array(512);QR_LOG=new Array(256);
+  var x=1;
+  for(var i=0;i<255;i++){QR_EXP[i]=x;QR_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}
+  for(var j=255;j<512;j++)QR_EXP[j]=QR_EXP[j-255];
+}
+function qrMul(a,b){return (a===0||b===0)?0:QR_EXP[QR_LOG[a]+QR_LOG[b]]}
+function qrGenPoly(n){
+  var g=[1];
+  for(var i=0;i<n;i++){
+    var ng=new Array(g.length+1).fill(0);
+    for(var j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=qrMul(g[j],QR_EXP[i])}
+    g=ng;
+  }
+  return g;
+}
+function qrRsc(data,n){
+  var g=qrGenPoly(n),res=new Array(n).fill(0);
+  for(var k=0;k<data.length;k++){
+    var factor=data[k]^res[0];
+    res.shift();res.push(0);
+    if(factor)for(var j=0;j<n;j++)res[j]^=qrMul(g[j+1],factor);
+  }
+  return res;
+}
+function qrBchFormat(data5){
+  var d=data5<<10;
+  for(var i=14;i>=10;i--)if((d>>i)&1)d^=0x537<<(i-10);
+  return ((data5<<10)|d)^0x5412;
+}
+function qrMask(mask,r,c){
+  switch(mask){
+    case 0:return ((r+c)%2)===0;
+    case 1:return (r%2)===0;
+    case 2:return (c%3)===0;
+    case 3:return ((r+c)%3)===0;
+    case 4:return ((Math.floor(r/2)+Math.floor(c/3))%2)===0;
+    case 5:return (((r*c)%2)+((r*c)%3))===0;
+    case 6:return ((((r*c)%2)+((r*c)%3))%2)===0;
+    default:return ((((r+c)%2)+((r*c)%3))%2)===0;
+  }
+}
+function qrMakeCodewords(bytes){
+  qrInitGf();
+  var ver=0,cap=0;
+  for(var v=1;v<=6;v++){
+    var b=QR_L[v].blocks,sum=0;
+    for(var i=0;i<b.length;i++)sum+=b[i];
+    if(12+8*bytes.length<=sum*8){ver=v;cap=sum;break}
+  }
+  if(!ver)return null;
+  var bits=[],bitLen=0;
+  function push(val,len){for(var i=len-1;i>=0;i--){bits.push((val>>i)&1);bitLen++}}
+  push(4,4);push(bytes.length,8);
+  for(var k=0;k<bytes.length;k++)push(bytes[k],8);
+  var maxBits=cap*8;
+  for(var t=0;t<4&&bitLen<maxBits;t++){bits.push(0);bitLen++}
+  while(bitLen%8){bits.push(0);bitLen++}
+  var data=[];
+  for(var p=0;p<bitLen;p+=8){
+    var val=0;
+    for(var q=0;q<8;q++)val=(val<<1)|bits[p+q];
+    data.push(val);
+  }
+  var pad=0xec;
+  while(data.length<cap){data.push(pad);pad=(pad===0xec)?0x11:0xec}
+  var spec=QR_L[ver],blocks=[],offset=0;
+  for(var bi=0;bi<spec.blocks.length;bi++){
+    var blk=data.slice(offset,offset+spec.blocks[bi]);
+    offset+=spec.blocks[bi];
+    blocks.push({d:blk,e:qrRsc(blk,spec.ec)});
+  }
+  var out=[],maxD=0;
+  for(var x=0;x<blocks.length;x++)if(blocks[x].d.length>maxD)maxD=blocks[x].d.length;
+  for(var di=0;di<maxD;di++)for(var bj=0;bj<blocks.length;bj++)if(di<blocks[bj].d.length)out.push(blocks[bj].d[di]);
+  for(var ei=0;ei<spec.ec;ei++)for(var bk=0;bk<blocks.length;bk++)out.push(blocks[bk].e[ei]);
+  return {ver:ver,bytes:out};
+}
+function qrBuild(bytes,version,mask){
+  var size=17+4*version,mod=[];
+  for(var y=0;y<size;y++){mod.push([]);for(var x=0;x<size;x++)mod[y].push(null)}
+  function finder(r0,c0){
+    for(var r=-1;r<=7;r++){
+      if(r0+r<0||r0+r>=size)continue;
+      for(var c=-1;c<=7;c++){
+        if(c0+c<0||c0+c>=size)continue;
+        mod[r0+r][c0+c]=(r>=0&&r<=6&&(c===0||c===6))||(c>=0&&c<=6&&(r===0||r===6))||(r>=2&&r<=4&&c>=2&&c<=4);
+      }
+    }
+  }
+  finder(0,0);finder(0,size-7);finder(size-7,0);
+  for(var ti=8;ti<size-8;ti++){
+    if(mod[ti][6]===null)mod[ti][6]=(ti%2)===0;
+    if(mod[6][ti]===null)mod[6][ti]=(ti%2)===0;
+  }
+  var pos=QR_ALIGN[version];
+  for(var ai=0;ai<pos.length;ai++)for(var aj=0;aj<pos.length;aj++){
+    var ar=pos[ai],ac=pos[aj];
+    if(mod[ar][ac]!==null)continue;
+    for(var dr=-2;dr<=2;dr++)for(var dc=-2;dc<=2;dc++)mod[ar+dr][ac+dc]=(dr===-2||dr===2||dc===-2||dc===2||(dr===0&&dc===0));
+  }
+  var fbits=qrBchFormat((1<<3)|mask);
+  for(var i=0;i<15;i++){
+    var bit=((fbits>>i)&1)===1;
+    if(i<6)mod[i][8]=bit;else if(i<8)mod[i+1][8]=bit;else mod[size-15+i][8]=bit;
+    if(i<8)mod[8][size-i-1]=bit;else if(i<9)mod[8][15-i-1+1]=bit;else mod[8][15-i-1]=bit;
+  }
+  mod[size-8][8]=true;
+  var inc=-1,row=size-1,bitIndex=7,byteIndex=0;
+  for(var col=size-1;col>0;col-=2){
+    if(col===6)col--;
+    while(true){
+      for(var cc=0;cc<2;cc++){
+        if(mod[row][col-cc]===null){
+          var dark=false;
+          if(byteIndex<bytes.length)dark=((bytes[byteIndex]>>>bitIndex)&1)===1;
+          if(qrMask(mask,row,col-cc))dark=!dark;
+          mod[row][col-cc]=dark;
+          bitIndex--;
+          if(bitIndex===-1){byteIndex++;bitIndex=7}
+        }
+      }
+      row+=inc;
+      if(row<0||row>=size){row-=inc;inc=-inc;break}
+    }
+  }
+  return mod;
+}
+function qrPenalty(m){
+  var n=m.length,lost=0,r,c,i,j;
+  for(r=0;r<n;r++)for(c=0;c<n;c++){
+    var same=0,dark=m[r][c];
+    for(i=-1;i<=1;i++){
+      if(r+i<0||r+i>=n)continue;
+      for(j=-1;j<=1;j++){
+        if(c+j<0||c+j>=n||(i===0&&j===0))continue;
+        if(m[r+i][c+j]===dark)same++;
+      }
+    }
+    if(same>5)lost+=3+same-5;
+  }
+  for(r=0;r<n-1;r++)for(c=0;c<n-1;c++){
+    var cnt=(m[r][c]?1:0)+(m[r+1][c]?1:0)+(m[r][c+1]?1:0)+(m[r+1][c+1]?1:0);
+    if(cnt===0||cnt===4)lost+=3;
+  }
+  for(r=0;r<n;r++)for(c=0;c<n-6;c++){
+    if(m[r][c]&&!m[r][c+1]&&m[r][c+2]&&m[r][c+3]&&m[r][c+4]&&!m[r][c+5]&&m[r][c+6])lost+=40;
+  }
+  for(c=0;c<n;c++)for(r=0;r<n-6;r++){
+    if(m[r][c]&&!m[r+1][c]&&m[r+2][c]&&m[r+3][c]&&m[r+4][c]&&!m[r+5][c]&&m[r+6][c])lost+=40;
+  }
+  var dk=0;
+  for(r=0;r<n;r++)for(c=0;c<n;c++)if(m[r][c])dk++;
+  lost+=Math.floor(Math.abs(100*dk/(n*n)-50)/5)*10;
+  return lost;
+}
+function qrEncode(text){
+  var bytes=[];
+  for(var i=0;i<text.length;i++){
+    var ch=text.charCodeAt(i);
+    if(ch<0x80)bytes.push(ch);
+    else if(ch<0x800){bytes.push(0xc0|(ch>>6));bytes.push(0x80|(ch&0x3f))}
+    else{bytes.push(0xe0|(ch>>12));bytes.push(0x80|((ch>>6)&0x3f));bytes.push(0x80|(ch&0x3f))}
+  }
+  var cw=qrMakeCodewords(bytes);
+  if(!cw)return null;
+  var best=null,bestScore=1e9;
+  for(var mask=0;mask<8;mask++){
+    var m=qrBuild(cw.bytes,cw.ver,mask);
+    var sc=qrPenalty(m);
+    if(sc<bestScore){bestScore=sc;best=m}
+  }
+  return {size:best.length,modules:best};
+}
+function qrSvg(text){
+  var q=qrEncode(String(text||''));
+  if(!q)return '';
+  var d='',n=q.size;
+  for(var y=0;y<n;y++){
+    var x=0;
+    while(x<n){
+      if(!q.modules[y][x]){x++;continue}
+      var x0=x;
+      while(x<n&&q.modules[y][x])x++;
+      d+='M'+x0+' '+y+'h'+(x-x0)+'v1h-'+(x-x0)+'z';
+    }
+  }
+  var v=n+8;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 '+v+' '+v+'" shape-rendering="crispEdges"><rect x="-4" y="-4" width="'+v+'" height="'+v+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+function bnNum(x){return String(x).replace(/[0-9]/g,function(d){return '\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'.charAt(+d)})}
+function bnDur(m,unlimited){
+  if(unlimited||m===0)return '\u0986\u09A8\u09B2\u09BF\u09AE\u09BF\u099F\u09C7\u09A1';
+  m=Number(m)||0;
+  if(m>=1440){var d=m/1440;if(Number.isInteger(d))return bnNum(d)+' \u09A6\u09BF\u09A8'}
+  if(m>=60){var h=m/60;return bnNum(Number.isInteger(h)?h:h.toFixed(1))+' \u0998\u09A8\u09CD\u099F\u09BE'}
+  return bnNum(m)+' \u09AE\u09BF\u09A8\u09BF\u099F';
+}
+function voucherConnectUrl(code){
+  var ip='192.168.4.1';
+  if(lastStatus&&isIPv4(lastStatus.ap_ip))ip=lastStatus.ap_ip;
+  else if(lastNet&&isIPv4(lastNet.ap_ip))ip=lastNet.ap_ip;
+  else if($('setApIp')&&isIPv4($('setApIp').value))ip=$('setApIp').value;
+  return 'http://'+ip+'/?v='+encodeURIComponent(code);
+}
+function printStatusBn(st){
+  if(st==='used')return '\u09AC\u09CD\u09AF\u09AC\u09B9\u09C3\u09A4';
+  if(st==='suspended'||st==='revoked')return '\u09B8\u09CD\u09A5\u0997\u09BF\u09A4';
+  if(st==='expired')return '\u09AE\u09C7\u09AF\u09BC\u09BE\u09A6\u09CB\u09A4\u09CD\u09A4\u09C0\u09B0\u09CD\u09A3';
+  return '\u09B8\u0995\u09CD\u09B0\u09BF\u09AF\u09BC';
+}
+function printVoucherCard(v){
+  var usable=(v.status==='unused');
+  var ssid=(lastStatus&&lastStatus.ap_ssid)?lastStatus.ap_ssid:'FAMHOTSPOT';
+  var code=String(v.code||'');
+  var rows='<div class="vc-row"><span>\u09AA\u09CD\u09AF\u09BE\u0995\u09C7\u099C</span><b>'+esc(v.package||'')+'</b></div>'+
+    '<div class="vc-row"><span>\u09AE\u09C7\u09AF\u09BC\u09BE\u09A6</span><b>'+esc(bnDur(v.duration_minutes,v.unlimited))+'</b></div>'+
+    '<div class="vc-row"><span>\u09AE\u09C2\u09B2\u09CD\u09AF</span><b>\u09F3'+esc(bnNum(v.price_taka||0))+'</b></div>'+
+    '<div class="vc-row"><span>\u09AC\u09C8\u09A7\u09A4\u09BE</span><b>'+esc(v.valid_days?bnNum(v.valid_days)+' \u09A6\u09BF\u09A8':'\u09B8\u09B0\u09CD\u09AC\u09A6\u09BE')+'</b></div>';
+  var qrBlock;
+  if(usable)qrBlock='<div class="vc-qr">'+qrSvg(voucherConnectUrl(code))+'<div class="vc-scan">\u09B8\u09CD\u0995\u09CD\u09AF\u09BE\u09A8 \u0995\u09B0\u09B2\u09C7\u0987 \u0995\u09BE\u09A8\u09C7\u0995\u09CD\u099F</div></div>';
+  else qrBlock='<div class="vc-qr"><div class="vc-status">'+esc(printStatusBn(v.status))+'</div></div>';
+  return '<div class="vc'+(usable?'':' inactive')+'">'+
+    '<div class="vc-top">'+
+      '<div class="vc-head"><span class="vc-brand">FAM HOTSPOT</span></div>'+
+      '<div class="vc-tag">\u0993\u09AF\u09BC\u09BE\u0987-\u09AB\u09BE\u0987 \u09AD\u09BE\u0989\u099A\u09BE\u09B0 \u0995\u09BE\u09B0\u09CD\u09A1</div>'+
+      '<div class="vc-code">'+esc(code)+'</div>'+
+      '<div class="vc-info">'+rows+'</div>'+
+    '</div>'+
+    '<div class="vc-perf"></div>'+
+    '<div class="vc-bottom">'+qrBlock+
+      '<div class="vc-foot">WiFi: '+esc(ssid)+'</div>'+
+    '</div></div>';
+}
+function printVoucherCards(title,cards){
+  if(!cards.length)return;
+  var h='';
+  for(var i=0;i<cards.length;i+=20){
+    h+='<div class="sheet">'+cards.slice(i,i+20).map(printVoucherCard).join('')+'</div>';
+  }
+  printWindow(title,h);
+}
+function printWindow(title,bodyHtml){
+  const w=window.open('','_blank');
+  if(!w){toast('Popup blocked — allow popups to print',false);return}
+  w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+
+    '@page{size:A4 portrait;margin:7mm}'+
+    '*,*::before,*::after{box-sizing:border-box}'+
+    'html,body{margin:0;padding:0}'+
+    'body{font-family:"Noto Sans Bengali","Nirmala UI","SolaimanLipi","Segoe UI",Arial,sans-serif;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.sheet{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:2mm;height:283mm;page-break-after:always;break-after:page}'+
+    '.sheet:last-child{page-break-after:auto;break-after:auto}'+
+    '.vc{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#fff;border:.45mm solid #0f172a;border-radius:2.6mm;break-inside:avoid}'+
+    '.vc::before{content:"";position:absolute;left:0;top:0;right:0;height:1.5mm;background:#06b6d4}'+
+    '.vc.inactive{background:#f8fafc}'+
+    '.vc-top{padding:2.6mm 1.6mm 0;display:flex;flex-direction:column;min-height:0}'+
+    '.vc-head{text-align:center;font-size:6.2pt;font-weight:800;letter-spacing:.4px;white-space:nowrap;line-height:1.1}'+
+    '.vc-brand{letter-spacing:.4px}'+
+    '.vc-tag{text-align:center;font-size:4.8pt;font-weight:700;color:#0e7490;white-space:nowrap;margin-top:.35mm;letter-spacing:.2px}'+
+    '.vc-code{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:13pt;letter-spacing:.4px;text-align:center;white-space:nowrap;color:#0f172a;background:#ecfeff;border:.25mm dashed #06b6d4;border-radius:1.5mm;padding:1.1mm 0;margin:.9mm 0 .7mm}'+
+    '.vc-info{display:flex;flex-direction:column;gap:.25mm;font-size:6.1pt;line-height:1.3}'+
+    '.vc-row{display:flex;justify-content:space-between;gap:1mm}'+
+    '.vc-row span{color:#475569;white-space:nowrap}'+
+    '.vc-row b{font-weight:700;text-align:right;max-width:21mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '.vc-perf{position:relative;border-top:.35mm dashed #64748b;margin:1.2mm 0 .8mm}'+
+    '.vc-perf::before,.vc-perf::after{content:"";position:absolute;top:-1.4mm;width:2.8mm;height:2.8mm;border-radius:50%;background:#fff;border:.45mm solid #0f172a}'+
+    '.vc-perf::before{left:-1.4mm}.vc-perf::after{right:-1.4mm}'+
+    '.vc.inactive .vc-perf::before,.vc.inactive .vc-perf::after{background:#f8fafc}'+
+    '.vc-bottom{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:0 1.4mm 1.2mm}'+
+    '.vc-qr{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}'+
+    '.vc-qr svg{width:24mm;height:24mm;display:block}'+
+    '.vc-scan{font-size:5.2pt;font-weight:700;color:#0f172a;margin-top:.5mm;text-align:center;white-space:nowrap}'+
+    '.vc-status{display:flex;align-items:center;justify-content:center;width:26mm;height:24mm;font-weight:700;font-size:7pt;color:#b45309;border:.25mm dashed #f59e0b;border-radius:1.5mm;padding:0 1.5mm;text-align:center}'+
+    '.vc.inactive .vc-status{color:#64748b;border-color:#94a3b8}'+
+    '.vc-foot{font-size:4.9pt;color:#475569;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.5mm;max-width:100%}'+
+    '@media screen{body{background:#e2e8f0;padding:8mm 0}.sheet{width:210mm;height:297mm;margin:0 auto 8mm;padding:7mm;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.22)}}'+
+    '</style></head><body>'+bodyHtml+'</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(()=>{try{w.print()}catch(_){}} ,350);
+}
+
+function printGenerated(){
+  if(!lastGenerated.length)return;
+  printVoucherCards('FAM HOTSPOT — ভাউচার কার্ড',lastGenerated.map(g=>({
+    code:g.code,package:g.package,duration_minutes:g.duration_minutes,
+    unlimited:g.unlimited,price_taka:g.price_taka,valid_days:g.valid_days,status:'unused'
+  })));
+}
+
+function voucherStatusPill(v){
+  if(v.status==='suspended'||v.suspended)return '<span class="pill no">'+t('pill_suspended','suspended')+'</span>';
+  if(v.status==='used'){
+    if(v.session_live)return '<span class="pill live" title="'+t('pill_session','Active session')+'"><span class="dot"></span>'+t('pill_session_short','Live')+'</span>';
+    if(v.session_paused)return '<span class="pill warn" title="'+t('pill_paused_title','Paused while offline — time resumes on reconnect')+'">'+t('pill_paused','Paused')+'</span>';
+    return '<span class="pill warn">'+t('pill_used','used')+'</span>';
+  }
+  if(v.status==='revoked')return '<span class="pill no">'+t('pill_suspended','suspended')+'</span>';
+  if(v.status==='expired')return '<span class="pill warn">'+t('expired_l','expired')+'</span>';
+  return '<span class="pill ok">'+t('pill_active','active')+'</span>';
+}
+
+async function loadVouchers(fromRefresh){
+  if(passwordMode||_loading.vouchers)return;
+  _loading.vouchers=true;
+  try{
+    const filter=$('voucherFilter').value;
+    const {json}=await api('/admin/api/vouchers?status='+encodeURIComponent(filter)+'&limit=150');
+    if(!json||!json.ok)return;
+    const tbody=document.querySelector('#voucherTable tbody');
+    tbody.innerHTML='';
+    vouchersCache=json.vouchers||[];
+    voucherMeta={loaded:true,total:json.total||0,clock_valid:json.clock_valid!==false};
+    if(!vouchersCache.length){
+      tbody.innerHTML='<tr><td colspan="10" style="color:var(--gray)">'+t('no_vouchers','No vouchers match this filter')+'</td></tr>';
+      $('voucherCount').textContent='';
+      return;
+    }
+    $('voucherCount').textContent=t('showing','Showing')+' '+vouchersCache.length+' '+t('of_l','of')+' '+json.total+' '+t('vouchers_l','voucher(s)')+(json.clock_valid?'':' — '+t('clock_unsync_v','clock not synchronized: expiry/validity cannot be computed'));
+    vouchersCache.forEach(v=>{
+      const tr=document.createElement('tr');
+      if(v.status==='used'&&v.session_live)tr.className='row-live';
+      let actions='';
+      if(!v.active){
+        // Suspended / revoked voucher (unused OR a used voucher whose live
+        // session was cut) can be re-activated from here.
+        actions+='<button class="btn sm" title="Activate this voucher again" onclick="patchVoucher('+v.id+',\'activate\')">'+t('activate','Activate')+'</button> ';
+      }else if(!v.used){
+        actions+='<button class="btn sm warn" title="Suspend this voucher — it cannot be redeemed until activated again" onclick="patchVoucher('+v.id+',\'suspend\')">'+t('suspend','Suspend')+'</button> ';
+      }else if(v.session_live){
+        actions+='<button class="btn sm danger" title="Suspend this voucher and cut the live session" onclick="patchVoucher('+v.id+',\'suspend\')">'+t('suspend','Suspend')+'</button> ';
+      }
+      actions+='<button class="btn sm ghost" onclick="deleteVoucher('+v.id+')">'+t('delete','Delete')+'</button>';
+      const usedBy=v.used?(esc(v.used_by_ip||'\u2014')+(v.used_by_mac?'<br><span style="color:var(--gray);font-size:0.66rem">'+esc(v.used_by_mac)+'</span>':'')):'\u2014';
+      const exp=v.expires?fmtUtc(v.expires):t('never','never');
+      const dur=v.unlimited?t('unlimited','Unlimited'):fmtDur(v.duration_minutes);
+      tr.innerHTML='<td>'+v.id+'</td><td>'+voucherChip(v.code)+'</td><td>'+esc(v.package)+'</td><td>\u09F3'+v.price_taka+'</td><td>'+dur+'</td><td>'+voucherStatusPill(v)+'</td><td>'+(exp===t('never','never')?'<span style="color:var(--gray)">'+t('never','never')+'</span>':esc(exp))+'</td><td>'+fmtUtc(v.created)+'</td><td class="mono">'+usedBy+'</td><td style="white-space:nowrap">'+actions+'</td>';
+      tr.dataset.search=(v.code+' '+v.package+' '+(v.used_by_ip||'')+' '+(v.used_by_mac||'')+' '+v.status+' '+(v.suspended?'suspended':'active')+' #'+v.id).toLowerCase();
+      tbody.appendChild(tr);
+    });
+    filterVoucherRows();
+  }finally{_loading.vouchers=false;}
+}
+
+function filterVoucherRows(){
+  const q=($('voucherSearch').value||'').trim().toLowerCase();
+  document.querySelectorAll('#voucherTable tbody tr').forEach(tr=>{
+    if(!tr.dataset.search){return}
+    tr.style.display=(!q||tr.dataset.search.indexOf(q)>=0)?'':'none';
+  });
+}
+
+async function patchVoucher(id,action){
+  const {status,json}=await api('/admin/api/vouchers?id='+id+'&action='+action,{method:'PATCH'});
+  if(status!==200||!json||!json.ok){
+    const m=(json&&json.error)||t('action_failed','Action failed');
+    flashMsg($('genMsg'),m,false);toast(m,false);return;
+  }
+  let msg;
+  if(action==='suspend'||action==='revoke')msg=json.session_cut?t('v_susp_cut','Voucher suspended — live session cut'):t('v_susp','Voucher suspended');
+  else msg=t('v_act','Voucher activated');
+  flashMsg($('genMsg'),msg,true,4000);toast(msg,true);
+  loadVouchers(true);refreshAll(false);
+}
+
+async function deleteVoucher(id){
+  if(!confirm(t('confirm_del_v','Delete voucher #')+id+t('confirm_del_v2',' permanently?')))return;
+  const {status,json}=await api('/admin/api/vouchers?id='+id,{method:'DELETE'});
+  if(status===200&&json&&json.ok){
+    const m=json.session_cut?t('v_deleted_cut','Voucher deleted — live session cut'):t('v_deleted','Voucher deleted');
+    toast(m,true);
+  }else{toast((json&&json.error)||t('delete_failed','Delete failed'),false)}
+  loadVouchers(true);refreshAll(false);
+}
+
+function exportVouchersCsv(){
+  if(!vouchersCache.length){toast(t('nothing_export','Nothing to export'),false);return}
+  let csv='ID,Code,Package,Price (BDT),Duration,Duration (min),Unlimited,Status,Active,Suspended,Valid days,Created (UTC),Expires (UTC),Used by IP,Used by MAC,Live session\r\n';
+  vouchersCache.forEach(v=>{
+    csv+=[v.id,csvCell(v.code),csvCell(v.package),v.price_taka,csvCell(v.unlimited?'Unlimited':fmtDur(v.duration_minutes)),v.duration_minutes,v.unlimited?'yes':'no',csvCell(v.status),v.active?'yes':'no',v.suspended?'yes':'no',v.valid_days,csvCell(v.created),csvCell(v.expires),csvCell(v.used_by_ip),csvCell(v.used_by_mac),v.session_live?'yes':'no'].join(',')+'\r\n';
+  });
+  downloadText('famhotspot-vouchers-'+stamp()+'.csv',csv,'text/csv;charset=utf-8');
+  toast(t('csv_downloaded','CSV downloaded')+' ('+vouchersCache.length+' '+t('rows','rows')+')',true);
+}
+
+function printVouchers(){
+  if(!vouchersCache.length){toast(t('nothing_print','Nothing to print'),false);return}
+  // Print follows the Status filter: "All" prints only redeemable (active,
+  // unused) vouchers; picking a specific status (Used / Suspended / Expired /
+  // Active) prints exactly that filtered list.
+  const flt=$('voucherFilter').value||'all';
+  let list=vouchersCache;
+  if(flt==='all')list=list.filter(v=>v.status==='unused');
+  if(!list.length){toast(t('nothing_print','Nothing to print'),false);return}
+  printVoucherCards('FAM HOTSPOT — ভাউচার কার্ড',list.map(v=>({
+    code:v.code,package:v.package,duration_minutes:v.duration_minutes,
+    unlimited:v.unlimited,price_taka:v.price_taka,valid_days:v.valid_days,status:v.status
+  })));
+}
+
+// -------------------------------------------------------------- packages ----
+async function loadPackagesEditor(){
+  if(passwordMode||_loading.pkgEd)return;
+  _loading.pkgEd=true;
+  try{
+    await loadPackageOptions();
+    renderPackagesEditor();
+  }finally{_loading.pkgEd=false;}
+}
+function markPkgDirty(){packageEditorDirty=true}
+function pkgUnitChanged(sel){
+  const row=sel.closest('.pkg-row');
+  const inp=row.querySelector('.pkg-ttl');
+  const u=sel.value;
+  if(u==='unlimited'){inp.value='0';inp.disabled=true;inp.min='0';inp.max='0';}
+  else{
+    inp.disabled=false;
+    if(u==='days'){inp.min='1';inp.max='3650';const n=parseInt(inp.value,10)||0;if(n<1||n>3650)inp.value='1';}
+    else{inp.min='1';inp.max='5256000';const n=parseInt(inp.value,10)||0;if(n<1||n>5256000)inp.value='60';}
+  }
+  markPkgDirty();
+}
+function renderPackagesEditor(){
+  const ed=$('packageEditor');
+  ed.innerHTML='';
+  packagesCache.forEach(p=>ed.appendChild(packageRow(p)));
+  if(packagesCache.length===0)ed.appendChild(packageRow({id:0,name:'',ttl_minutes:60,price_taka:10,description:'',instructions:''}));
+  packageEditorDirty=false;
+  $('pkgErr').style.display='none';
+}
+function packageRow(p){
+  const div=document.createElement('div');
+  div.className='pkg-row';
+  // data-pid carries the package's real id so savePackages() can keep it
+  // stable (re-numbering on every save would re-point existing vouchers at
+  // the wrong package after a delete).
+  div.dataset.pid=p.id||0;
+  const tt=fmtTtlInput(p.ttl_minutes);
+  const unlim=tt.u==='unlimited';
+  const ttlAttrs=unlim?'value="0" min="0" max="0" disabled':(tt.u==='days'?'value="'+tt.v+'" min="1" max="3650"':'value="'+tt.v+'" min="1" max="5256000"');
+  div.innerHTML=
+    '<div><label>'+t('name_lbl','Name')+'</label><input class="pkg-name" value="'+esc(p.name)+'" maxlength="31" oninput="markPkgDirty()"></div>'+
+    '<div><label>'+t('ttl_lbl','TTL')+'</label><div class="ttl-cell"><input class="pkg-ttl" type="number" '+ttlAttrs+' oninput="markPkgDirty()"><select class="pkg-ttl-unit" onchange="pkgUnitChanged(this)">'+
+      '<option value="minutes"'+(tt.u==='minutes'?' selected':'')+'>'+t('minutes','Minutes')+'</option>'+
+      '<option value="days"'+(tt.u==='days'?' selected':'')+'>'+t('days','Days')+'</option>'+
+      '<option value="unlimited"'+(unlim?' selected':'')+'>'+t('unlimited','Unlimited')+'</option></select></div></div>'+
+    '<div><label>'+t('price_lbl','Price (\u09F3)')+'</label><input class="pkg-price" type="number" value="'+p.price_taka+'" min="1" max="65535" oninput="markPkgDirty()"></div>'+
+    '<div><label>'+t('desc_lbl','Description (max 39)')+'</label><input class="pkg-desc" value="'+esc(p.description||'')+'" maxlength="39" placeholder="'+t('desc_ph','Short description')+'" oninput="markPkgDirty()"></div>'+
+    '<div><label>'+t('inst_lbl','Instructions (max 63)')+'</label><input class="pkg-inst" value="'+esc(p.instructions||'')+'" maxlength="63" placeholder="'+t('inst_ph','Purchase instructions')+'" oninput="markPkgDirty()"></div>'+
+    '<div><button class="btn sm danger" onclick="this.closest(\'.pkg-row\').remove();markPkgDirty()" title="Remove">\u2715</button></div>';
+  return div;
+}
+function addPackageRow(){
+  markPkgDirty();
+  $('packageEditor').appendChild(packageRow({id:0,name:'',ttl_minutes:60,price_taka:10,description:'',instructions:''}));
+}
+function badPkgText(s){return /["\\\u0000-\u001f]/.test(s)}
+
+async function savePackages(){
+  const rows=$('packageEditor').children;
+  const pkgs=[];
+  const err=$('pkgErr');
+  const msg=$('pkgMsg');
+  let nextId=1;
+  let idx=0;
+  const fail=(text)=>{err.textContent=text;err.style.display='block';};
+  err.style.display='none';err.textContent='';
+  msg.classList.remove('ok','err');msg.textContent='';
+  for(const row of rows){
+    idx++;
+    const name=row.querySelector('.pkg-name').value.trim();
+    const unit=row.querySelector('.pkg-ttl-unit').value;
+    const ttlRaw=row.querySelector('.pkg-ttl').value.trim();
+    const price=parseInt(row.querySelector('.pkg-price').value,10)||0;
+    const desc=row.querySelector('.pkg-desc').value.trim();
+    const inst=row.querySelector('.pkg-inst').value.trim();
+    // Skip rows the user added but never filled in (empty name + defaults).
+    if(!name&&unit==='minutes'&&ttlRaw==='60'&&price===10&&!desc&&!inst)continue;
+    const label=t('pkg_word','Package')+' #'+idx+': ';
+    if(!name){fail(label+t('err_pkg_name','name is required'));return;}
+    if(badPkgText(name)||badPkgText(desc)||badPkgText(inst)){fail(label+t('err_pkg_text','text cannot contain quotes ("), backslashes or control characters'));return;}
+    if(byteLen(name)>31){fail(label+t('err_pkg_name_len','name is too long — max 31 bytes (Bengali letters use 3 bytes each)'));return;}
+    if(byteLen(desc)>39){fail(label+t('err_pkg_desc_len','description is too long — max 39 bytes (Bengali letters use 3 bytes each)'));return;}
+    if(byteLen(inst)>63){fail(label+t('err_pkg_inst_len','instructions are too long — max 63 bytes (Bengali letters use 3 bytes each)'));return;}
+    let ttl=0;
+    if(unit==='unlimited'){ttl=0;}
+    else{
+      if(!/^\d+$/.test(ttlRaw)){fail(label+t('err_pkg_ttl_num','TTL must be a whole number'));return;}
+      const v=parseInt(ttlRaw,10);
+      if(unit==='days'){
+        if(!(v>=1&&v<=3650)){fail(label+t('err_pkg_ttl_days','TTL in days must be 1-3650 (or choose Unlimited)'));return;}
+        ttl=v*1440;
+      }else{
+        if(!(v>=1&&v<=5256000)){fail(label+t('err_pkg_ttl_min','TTL in minutes must be 1-5,256,000 (10 years) — use Days or Unlimited for convenience'));return;}
+        ttl=v;
+      }
+    }
+    if(!(price>=1&&price<=65535)){fail(label+t('err_pkg_price','price must be 1-65535 taka'));return;}
+    let id=parseInt(row.dataset.pid,10)||0;
+    if(id<=0){while(pkgs.some(p=>p.id===nextId))nextId++;id=nextId++;}
+    pkgs.push({id:id,name:name,ttl_minutes:ttl,price_taka:price,description:desc,instructions:inst});
+  }
+  if(pkgs.length===0){flashMsg(msg,t('err_no_pkgs','No valid packages'),false);return}
+  const body=JSON.stringify({packages:pkgs});
+  if(byteLen(body)>4096){fail(t('err_pkg_body','Combined packages are too large to send (max 4096 bytes). Shorten descriptions or remove a package.'));return;}
+  const {status,json}=await api('/admin/api/packages',{method:'POST',body:body,headers:{'Content-Type':'application/json'}});
+  if(status===200&&json&&json.ok){
+    packageEditorDirty=false;
+    flashMsg(msg,t('pkg_saved','Saved')+' '+json.count+' '+t('pkg_word_pl','package(s)'),true);toast(t('pkg_saved_toast','Packages saved'),true);
+    loadPackagesEditor();refreshAll(false);
+  }else{
+    const em=(json&&json.error)||(status===413?t('err_pkg_body','Combined packages are too large to send (max 4096 bytes).'):t('save_failed','Save failed'));
+    fail(em);
+    flashMsg(msg,em,false);
+  }
+}
+
+// --------------------------------------------------------------- clients ----
+async function loadClients(){
+  if(_loading.clients)return;
+  _loading.clients=true;
+  try{
+    const {json}=await api('/admin/api/clients');
+    const nowClients=Date.now();
+    clientsCache=(json&&json.clients)||[];
+    clientsCache.forEach(c=>{c._remAt=nowClients});
+    renderClients();
+    const {json:sj}=await api('/admin/api/sessions');
+    const nowSessions=Date.now();
+    sessionsCache=(sj&&sj.sessions)||[];
+    sessionsCache.forEach(s=>{s._remAt=nowSessions});
+    renderSessions();
+    const {json:hj}=await api('/admin/api/clients/history');
+    historyCache=(hj&&hj.clients)||[];
+    renderHistory();
+    const {json:bj}=await api('/admin/api/blocked');
+    blockedCache=(bj&&bj.ok&&bj.blocked)||[];
+    renderBlocked();
+  }finally{_loading.clients=false;}
+}
+
+// Model codes Android phones report as their hostname/UA (DHCP option 12 or
+// portal ?dn=) mapped to friendly marketing names. Unknown codes stay as-is.
+const MODEL_FRIENDLY={
+  CPH2131:'Oppo A53',CPH2127:'Oppo A53',CPH2133:'Oppo A53',CPH2135:'Oppo A53',CPH2137:'Oppo A53',
+  CPH2185:'Oppo A15',CPH2269:'Oppo A16',CPH2325:'Oppo A55',CPH1909:'Oppo A5s',CPH1803:'Oppo A3s',
+  CPH2083:'Oppo A12',CPH2015:'Oppo A31',
+  'SM-A528B':'Samsung Galaxy A52s 5G','SM-A525F':'Samsung Galaxy A52','SM-A515F':'Samsung Galaxy A51',
+  'SM-A536B':'Samsung Galaxy A53 5G','SM-A325F':'Samsung Galaxy A32','SM-A125F':'Samsung Galaxy A12',
+  'SM-S911B':'Samsung Galaxy S23'
+};
+// Common vendor OUI fallback while no hostname has been learned yet.
+const OUI_VENDOR={
+  '54D17D':'Samsung device','8C7712':'Samsung device','38AA3C':'Samsung device','5001BB':'Samsung device',
+  '8425DB':'Samsung device','94350A':'Samsung device','C0BDD1':'Samsung device','E47CF9':'Samsung device',
+  '640980':'Xiaomi device','7811DC':'Xiaomi device','286C07':'Xiaomi device','34CE00':'Xiaomi device',
+  'F01898':'Apple device','A45E60':'Apple device','8C8590':'Apple device','DCA904':'Apple device',
+  '18A6F7':'TP-Link device'
+};
+function friendlyDeviceName(name){
+  const raw=String(name||'').trim();
+  if(!raw)return '';
+  return MODEL_FRIENDLY[raw.toUpperCase()]||raw;
+}
+function deviceDisplayName(c){
+  const n=friendlyDeviceName(c&&c.hostname);
+  if(n)return n;
+  const p=String((c&&c.mac)||'').replace(/[^0-9A-Fa-f]/g,'').toUpperCase().slice(0,6);
+  return OUI_VENDOR[p]||'';
+}
+
+function renderClients(){
+  const tbody=document.querySelector('#clientTable tbody');
+  const q=($('clientSearch').value||'').trim().toLowerCase();
+  const f=$('clientFilter').value;
+  tbody.innerHTML='';
+  const list=clientsCache.filter(c=>{
+    if(f==='auth'&&!c.authenticated)return false;
+    if(f==='unauth'&&c.authenticated)return false;
+    if(f==='blocked'&&!c.blocked)return false;
+    if(q){
+      const hay=(c.mac+' '+(c.hostname||'')+' '+deviceDisplayName(c)+' '+c.ip+' '+(c.voucher||'')+' '+(c.package||'')).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  if(!list.length){tbody.innerHTML='<tr><td colspan="9" style="color:var(--gray)">'+t('no_clients','No clients match')+'</td></tr>';return}
+  list.forEach((c)=>{
+    const idx=clientsCache.indexOf(c);
+    const tr=document.createElement('tr');
+    const dname=deviceDisplayName(c);
+    const unlim=(c.unlimited||c.remaining_seconds<0);
+    const rem=unlim?t('unlimited','unlimited'):(c.remaining_seconds>0?remSpan(c.remaining_seconds,c._remAt,'client'):'\u2014');
+    const authPill=c.authenticated?'<span class="pill ok">'+t('yes_l','yes')+'</span>':(c.session_paused?'<span class="pill warn" title="'+t('pill_paused_title','Paused while offline — time resumes on reconnect')+'">'+t('pill_paused','Paused')+'</span>':'<span class="pill no">'+t('no_l','no')+'</span>');
+    const blockedPill=c.blocked?' <span class="pill no">'+t('blocked_l','blocked')+'</span>':'';
+    let actions='<button class="btn sm ghost" onclick="toggleClientDetails('+idx+')">'+t('details','Details')+'</button> ';
+    if(c.authenticated||unlim||c.remaining_seconds>0){
+      actions+='<button class="btn sm danger" onclick="terminateSession(\''+esc(c.ip)+'\',\''+esc(c.mac)+'\')">'+t('disconnect','Disconnect')+'</button> ';
+    }else{
+      if(c.can_authorize){
+        // WPA2 password mode: any connected client can be approved here
+        // (unlimited admin-approval session). Voucher mode: Authorize is only
+        // offered while the current package/voucher still has time left (the
+        // server refuses to re-grant an exhausted package). After the limit
+        // ends, use Add to assign a new package, or let the customer redeem a
+        // new voucher in the portal.
+        actions+='<button class="btn sm ok" onclick="authorizeClient(\''+esc(c.ip)+'\')">'+t('authorize','Authorize')+'</button> ';
+      }
+      if(!c.blocked&&!passwordMode){
+        // Voucher mode only: device connected without a voucher — admin picks
+        // a package and generates an ADMN-XXXX voucher assigned to it.
+        actions+='<button class="btn sm ok" onclick="openAddClient(\''+esc(c.ip)+'\')">'+t('add_client','Add')+'</button> ';
+      }
+    }
+    actions+=c.blocked
+      ? '<button class="btn sm" onclick="blockMac(\''+esc(c.mac)+'\',\'unblock\')">'+t('unblock','Unblock')+'</button>'
+      : '<button class="btn sm warn" onclick="blockMac(\''+esc(c.mac)+'\',\'block\')">'+t('block','Block')+'</button>';
+    const voucherCell=passwordMode?'\u2014':(c.voucher?voucherChip(c.voucher):'\u2014');
+    const pkgCell=passwordMode?(c.authenticated?t('admin_approval','Admin approval'):'\u2014'):esc(c.package||'\u2014');
+    tr.innerHTML='<td>'+(dname?esc(dname):'<span style="color:var(--gray)">'+t('unknown_device','Unknown device')+'</span>')+'</td><td class="mono">'+esc(c.mac)+'</td><td class="mono">'+esc(c.ip)+'</td><td>'+authPill+blockedPill+'</td><td>'+voucherCell+'</td><td>'+pkgCell+'</td><td>'+fmtEpoch(c.connected_at)+'</td><td>'+rem+'</td><td style="white-space:nowrap">'+actions+'</td>';
+    tbody.appendChild(tr);
+    if(clientDetailsOpen[c.mac]){
+      const d=document.createElement('tr');
+      d.className='detail-row';
+      d.innerHTML='<td colspan="9">'+
+        '<b>'+t('det_device','Device')+':</b> '+(dname?esc(dname)+' \u00B7 ':'')+'MAC '+esc(c.mac)+' \u00B7 IP '+esc(c.ip)+blockedPill+
+        '<br><b>'+t('det_conn','Connection')+':</b> '+(c.authenticated?t('det_auth','Authorized for internet'):t('det_unauth','Connected, not authorized'))+
+        ' \u00B7 '+t('det_conn_at','Connected at')+' '+fmtEpoch(c.connected_at)+' (Asia/Dhaka)'+
+        '<br><b>'+t('th_voucher','Voucher')+':</b> '+(passwordMode?t('none','none'):(c.voucher?voucherChip(c.voucher):t('none','none')))+(c.admin_added&&!passwordMode?' <span class="pill warn">'+t('admin_added_l','Admin-added')+'</span>':'')+' \u00B7 <b>'+t('th_package','Package')+':</b> '+(passwordMode?(c.authenticated?t('admin_approval','Admin approval'):t('none','none')):esc(c.package||t('none','none')))+
+        '<br><b>'+t('det_session','Session')+':</b> '+t('det_started','started')+' '+(c.session_started?fmtEpoch(c.session_started):'\u2014')+' \u00B7 '+t('det_expires','expires')+' '+(c.session_expires?fmtEpoch(c.session_expires):'\u2014')+' \u00B7 '+t('th_remaining','Remaining')+' '+(unlim?t('unlimited','unlimited'):(c.remaining_seconds>0?remSpan(c.remaining_seconds,c._remAt,'client'):t('none','none')))+
+        '<br><span style="color:var(--gray)">'+t('det_mac_note','MAC addresses can be randomized/spoofed by clients — treat them as session identifiers, not permanent device identity.')+'</span>'+
+        '</td>';
+      tbody.appendChild(d);
+    }
+  });
+}
+function toggleClientDetails(idx){
+  const c=clientsCache[idx];if(!c)return;
+  clientDetailsOpen[c.mac]=!clientDetailsOpen[c.mac];
+  renderClients();
+}
+
+function renderSessions(){
+  const stbody=document.querySelector('#sessionTable tbody');
+  stbody.innerHTML='';
+  if(!sessionsCache.length){stbody.innerHTML='<tr><td colspan="8" style="color:var(--gray)">'+t('no_sessions','No live sessions')+'</td></tr>';return}
+  sessionsCache.forEach(s=>{
+    const tr=document.createElement('tr');
+    const unlim=(s.unlimited||s.remaining_seconds<0);
+    const rem=unlim?t('unlimited','unlimited'):((s.paused?fmtRemain(s.remaining_seconds):remSpan(s.remaining_seconds,s._remAt,'session'))+(s.paused?' <span class="pill warn" title="'+t('pill_paused_title','Paused while offline — time resumes on reconnect')+'">'+t('pill_paused','Paused')+'</span>':''));
+    const pkgLbl=s.package_name||(s.package?('#'+s.package):t('admin_approval','Admin approval'));
+    tr.innerHTML='<td class="mono">'+esc(s.ip||'\u2014')+'</td><td class="mono">'+esc(s.mac||'\u2014')+'</td><td>'+esc(pkgLbl)+'</td><td>'+(s.voucher?voucherChip(s.voucher):'\u2014')+'</td><td>'+fmtEpoch(s.started_at)+'</td><td>'+(unlim?t('never','never'):(s.paused?'\u2014':fmtEpoch(s.expires_at)))+'</td><td>'+rem+'</td><td><button class="btn sm danger" onclick="terminateSession(\''+esc(s.ip||'')+'\',\''+esc(s.mac||'')+'\')">'+t('terminate','Terminate')+'</button></td>';
+    stbody.appendChild(tr);
+  });
+}
+
+function renderHistory(){
+  const hbody=document.querySelector('#historyTable tbody');
+  const q=($('historySearch').value||'').trim().toLowerCase();
+  hbody.innerHTML='';
+  const list=historyCache.filter(h=>!q||String(h.mac).toLowerCase().indexOf(q)>=0);
+  if(!list.length){hbody.innerHTML='<tr><td colspan="5" style="color:var(--gray)">'+t('no_history','No history')+'</td></tr>';return}
+  list.forEach(h=>{
+    const tr=document.createElement('tr');
+    const blocked=blockedCache.indexOf(h.mac)>=0;
+    tr.innerHTML='<td class="mono">'+esc(h.mac)+'</td><td>'+fmtEpoch(h.first_seen)+'</td><td>'+fmtEpoch(h.last_seen)+'</td><td>'+h.connect_count+'</td><td>'+(blocked?'<button class="btn sm" onclick="blockMac(\''+esc(h.mac)+'\',\'unblock\')">'+t('unblock','Unblock')+'</button>':'<button class="btn sm warn" onclick="blockMac(\''+esc(h.mac)+'\',\'block\')">'+t('block','Block')+'</button>')+'</td>';
+    hbody.appendChild(tr);
+  });
+}
+
+async function blockMac(mac,action){
+  const {status,json}=await api('/admin/api/blocked?mac='+encodeURIComponent(mac)+'&action='+action,{method:'POST'});
+  if(status===200&&json&&json.ok){toast(action==='unblock'?((t('unblocked','Unblocked'))+' '+mac):((t('blocked','Blocked'))+' '+mac),true)}
+  else{toast((json&&json.error)||t('action_failed','Action failed'),false)}
+  loadClients();loadBlocked();
+}
+
+async function terminateSession(ip,mac){
+  if(!confirm(t('confirm_term','Terminate session / disconnect client')+' '+(ip||mac||'')+'?'))return;
+  let url='/admin/api/sessions/terminate?';
+  if(ip)url+='ip='+encodeURIComponent(ip);
+  if(mac)url+=(ip?'&':'')+'mac='+encodeURIComponent(mac);
+  const {status,json}=await api(url,{method:'POST'});
+  if(status===200&&json&&json.ok){toast(t('sess_term','Session terminated'),true)}else{toast((json&&json.error)||t('term_failed','Terminate failed'),false)}
+  loadClients();refreshAll(false);
+}
+
+async function authorizeClient(ip){
+  const c=clientsCache.find(x=>x.ip===ip);
+  let url='/admin/api/clients/authorize?ip='+encodeURIComponent(ip);
+  if(c&&c.mac)url+='&mac='+encodeURIComponent(c.mac);
+  const {status,json}=await api(url,{method:'POST'});
+  if(status===200&&json&&json.ok){toast(t('authorized','Authorized')+' '+ip+(json.package?' ('+json.package+')':''),true)}
+  else{toast((json&&json.error)||t('authz_failed','Authorize failed'),false)}
+  loadClients();refreshAll(false);
+}
+
+// Add an unauthenticated client: pick a package, generate an ADMN-XXXX
+// voucher assigned to the device, and connect it for the package TTL.
+async function openAddClient(ip){
+  const c=clientsCache.find(x=>x.ip===ip);
+  if(!c)return;
+  addClientTarget={ip:c.ip,mac:c.mac};
+  const meta=$('addClientMeta');
+  const dlabel=deviceDisplayName(c);
+  if(meta)meta.innerHTML='<b>'+t('det_device','Device')+':</b> '+(dlabel?esc(dlabel)+' \u00B7 ':'')+'MAC '+esc(c.mac)+' \u00B7 IP '+esc(c.ip);
+  const msg=$('addClientMsg');
+  if(msg){msg.className='msg';msg.textContent=''}
+  const sel=$('addClientPackage');
+  const btn=$('addClientConfirm');
+  if(!packagesCache.length){
+    try{
+      const {json}=await api('/admin/api/packages');
+      if(json&&json.ok)packagesCache=json.packages||[];
+    }catch(_){}
+  }
+  if(sel){
+    sel.innerHTML='';
+    packagesCache.forEach(p=>{
+      const o=document.createElement('option');
+      o.value=p.id;
+      const dur=(p.unlimited||p.ttl_minutes===0)?t('unlimited','Unlimited'):fmtDur(p.ttl_minutes);
+      o.textContent=p.name+' ('+dur+', \u09F3'+p.price_taka+')';
+      sel.appendChild(o);
+    });
+  }
+  if(btn)btn.disabled=!packagesCache.length;
+  if(!packagesCache.length&&msg){msg.className='msg err';msg.textContent=t('err_no_pkgs','No valid packages')}
+  const mask=$('addClientModal');
+  if(mask)mask.classList.add('open');
+}
+function closeAddClient(){
+  const mask=$('addClientModal');
+  if(mask)mask.classList.remove('open');
+  addClientTarget=null;
+  const msg=$('addClientMsg');
+  if(msg){msg.className='msg';msg.textContent=''}
+}
+async function confirmAddClient(){
+  if(addClientBusy||!addClientTarget)return;
+  const sel=$('addClientPackage');
+  const pid=sel?sel.value:'';
+  if(!pid){
+    flashMsg($('addClientMsg'),t('gen_need_pkg','Select a package first'),false);return;
+  }
+  addClientBusy=true;
+  const btn=$('addClientConfirm');
+  if(btn)btn.disabled=true;
+  try{
+    let url='/admin/api/clients/authorize?ip='+encodeURIComponent(addClientTarget.ip)+'&package_id='+encodeURIComponent(pid);
+    if(addClientTarget.mac)url+='&mac='+encodeURIComponent(addClientTarget.mac);
+    const {status,json}=await api(url,{method:'POST'});
+    if(status===200&&json&&json.ok){
+      const code=json.voucher||'';
+      toast(t('client_added','Client added')+(code?' '+code:'')+(json.package?' ('+json.package+')':''),true);
+      closeAddClient();
+      loadClients();refreshAll(false);
+    }else{
+      const em=(json&&json.error)||t('authz_failed','Authorize failed');
+      flashMsg($('addClientMsg'),em,false);
+      toast(em,false);
+    }
+  }finally{
+    addClientBusy=false;
+    if(btn)btn.disabled=false;
+  }
+}
+
+// ---------------------------------------------------------- MAC management ----
+async function loadBlocked(){
+  if(_loading.blocked)return;
+  _loading.blocked=true;
+  try{
+    const {json}=await api('/admin/api/blocked');
+    if(!json||!json.ok)return;
+    blockedCache=json.blocked||[];
+    renderBlocked();
+    if(clientsCache.length)renderHistory();
+  }finally{_loading.blocked=false;}
+}
+function renderBlocked(){
+  const tbody=document.querySelector('#blockedTable tbody');
+  tbody.innerHTML='';
+  if(!blockedCache.length){tbody.innerHTML='<tr><td colspan="3" style="color:var(--gray)">'+t('no_blocked','No blocked MAC addresses')+'</td></tr>';return}
+  blockedCache.forEach((m,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+(i+1)+'</td><td class="mono">'+esc(m)+'</td><td><button class="btn sm" onclick="blockMac(\''+esc(m)+'\',\'unblock\')">'+t('unblock','Unblock')+'</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+function blockMacInput(){
+  const inp=$('blockMacInput');
+  const mac=(inp.value||'').trim().toUpperCase();
+  if(!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(mac)){
+    flashMsg($('macMsg'),t('bad_mac','Invalid MAC format. Use AA:BB:CC:DD:EE:FF'),false);return;
+  }
+  flashMsg($('macMsg'),'',true);
+  api('/admin/api/blocked?mac='+encodeURIComponent(mac)+'&action=block',{method:'POST'}).then(({status,json})=>{
+    if(status===200&&json&&json.ok){toast(t('blocked','Blocked')+' '+mac,true);inp.value='';loadBlocked();loadClients()}
+    else{flashMsg($('macMsg'),(json&&json.error)||t('block_failed','Block failed'),false)}
+  });
+}
+
+// ---------------------------------------------------------------- device log ----
+async function loadLog(){
+  if(_loading.log)return;
+  _loading.log=true;
+  try{
+    const {json}=await api('/admin/api/log');
+    const box=$('logBox');
+    if(!json||!json.lines){if(box.textContent!==t('log_unavailable','(log unavailable)'))box.textContent=t('log_unavailable','(log unavailable)');return}
+    const txt=json.lines.length?json.lines.join('\n'):t('log_empty','(no events yet)');
+    if(box.textContent!==txt){
+      // Keep the reader's scroll position unless they are already at the
+      // bottom (live refresh must not yank them back down while reading).
+      const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<24;
+      box.textContent=txt;
+      if(atBottom)box.scrollTop=box.scrollHeight;
+    }
+  }finally{_loading.log=false;}
+}
+
+// ---------------------------------------------------------------- payment ----
+async function loadPayment(){
+  if(passwordMode||_loading.payment)return;
+  _loading.payment=true;
+  try{
+    const {json}=await api('/admin/api/payment');
+    if(!json||!json.ok)return;
+    $('payBkash').value=json.bkash_number||'';
+    $('payBkashInst').value=json.bkash_instructions||'';
+    $('payNagad').value=json.nagad_number||'';
+    $('payNagadInst').value=json.nagad_instructions||'';
+    $('payWhatsapp').value=json.whatsapp||'';
+    $('payReference').value=json.reference||'';
+    liveDirty.payment=false;
+  }finally{_loading.payment=false;}
+}
+async function savePayment(){
+  const body=new URLSearchParams({
+    bkash_number:$('payBkash').value.trim(),
+    bkash_instructions:$('payBkashInst').value.trim(),
+    nagad_number:$('payNagad').value.trim(),
+    nagad_instructions:$('payNagadInst').value.trim(),
+    whatsapp:$('payWhatsapp').value.trim(),
+    reference:$('payReference').value.trim()
+  });
+  const {status,json}=await api('/admin/api/payment',{method:'POST',body:body.toString()});
+  if(status===200&&json&&json.ok){liveDirty.payment=false;flashMsg($('payMsg'),t('pay_saved','Payment settings saved'),true);toast(t('pay_saved','Payment settings saved'),true)}
+  else{flashMsg($('payMsg'),(json&&json.error)||t('save_failed','Save failed'),false)}
+}
+
+// ------------------------------------------------------------ portal texts ----
+function updateCustomLinkFields(){
+  const on=!!($('ptCustomEnabled')&&$('ptCustomEnabled').checked);
+  const box=$('ptCustomFields');
+  if(box)box.style.display=on?'block':'none';
+}
+async function loadPortal(){
+  if(passwordMode||_loading.portal)return;
+  _loading.portal=true;
+  try{
+    const {json}=await api('/admin/api/portal');
+    if(!json||!json.ok)return;
+    $('ptTitle').value=json.title||'';
+    $('ptSubtitle').value=json.subtitle||'';
+    $('ptWelcome').value=json.welcome||'';
+    $('ptSupport').value=json.support||'';
+    $('ptTerms').value=json.terms||'';
+    if($('ptCustomEnabled'))$('ptCustomEnabled').checked=!!json.custom_enabled;
+    if($('ptCustomLabel'))$('ptCustomLabel').value=json.custom_label||'';
+    if($('ptCustomUrl'))$('ptCustomUrl').value=json.custom_url||'';
+    if($('ptCustomDesc'))$('ptCustomDesc').value=json.custom_desc||'';
+    if($('ptFreeTrialMin'))$('ptFreeTrialMin').value=(json.free_trial_min!==undefined&&json.free_trial_min!==null)?json.free_trial_min:5;
+    updateCustomLinkFields();
+    if(json.language&&((json.language==='bn')?'bn':'en')!==curLang)applyLang(json.language,true);
+    liveDirty.portal=false;
+  }finally{_loading.portal=false;}
+}
+async function savePortal(){
+  const title=$('ptTitle').value.trim();
+  if(!title){flashMsg($('portalMsg'),t('pt_title_req','Title is required'),false);return}
+  const customEnabled=!!($('ptCustomEnabled')&&$('ptCustomEnabled').checked);
+  const customLabel=$('ptCustomLabel').value.trim();
+  const ftmRaw=$('ptFreeTrialMin')?String($('ptFreeTrialMin').value).trim():'5';
+  const ftm=parseInt(ftmRaw,10);
+  if(!/^\d+$/.test(ftmRaw)||isNaN(ftm)||ftm<1||ftm>120){
+    flashMsg($('portalMsg'),t('pt_free_trial_err','Free trial minutes must be a whole number between 1 and 120'),false);return;
+  }
+  let customUrl=$('ptCustomUrl').value.trim();
+  const customDesc=$('ptCustomDesc').value.trim();
+  if(customEnabled&&(!customLabel||!customUrl)){
+    flashMsg($('portalMsg'),t('pt_custom_err','Button name and link are required'),false);return;
+  }
+  if(customUrl){
+    if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(customUrl)){
+      if(/^[a-z][a-z0-9+.-]*:/i.test(customUrl)){
+        flashMsg($('portalMsg'),t('pt_custom_url_err','Link must be a valid http:// or https:// URL without spaces'),false);return;
+      }
+      customUrl='https://'+customUrl;
+    }
+    if(!/^https?:\/\/[^\s\/:?#]+/i.test(customUrl)||/\s/.test(customUrl)){
+      flashMsg($('portalMsg'),t('pt_custom_url_err','Link must be a valid http:// or https:// URL without spaces'),false);return;
+    }
+  }
+  const body=new URLSearchParams({
+    title:title,
+    subtitle:$('ptSubtitle').value.trim(),
+    welcome:$('ptWelcome').value.trim(),
+    support:$('ptSupport').value.trim(),
+    terms:$('ptTerms').value.trim(),
+    custom_enabled:customEnabled?'1':'0',
+    custom_label:customLabel,
+    custom_url:customUrl,
+    custom_desc:customDesc,
+    free_trial_min:String(ftm)
+  });
+  const payload=body.toString();
+  // Low-heap guard on the device can answer 503 (or drop the connection) when
+  // heap is temporarily fragmented; portal save is idempotent, so retry once
+  // after a short pause before showing an error.
+  let res=await api('/admin/api/portal',{method:'POST',body:payload});
+  if((res.status===503 || res.status===0) && !res.json){
+    await new Promise(r=>setTimeout(r,800));
+    res=await api('/admin/api/portal',{method:'POST',body:payload});
+  }
+  const {status,json}=res;
+  if(status===200&&json&&json.ok){
+    liveDirty.portal=false;
+    if($('ptCustomUrl'))$('ptCustomUrl').value=customUrl;
+    if(json.language&&((json.language==='bn')?'bn':'en')!==curLang)applyLang(json.language,true);
+    flashMsg($('portalMsg'),t('portal_saved','Portal settings saved'),true);toast(t('portal_saved','Portal settings saved'),true);
+  }else{flashMsg($('portalMsg'),(json&&json.error)||t('save_failed','Save failed'),false)}
+}
+
+// Fill the LAN fields with one of the two standard schemes (the user still
+// has to press Save System Settings to apply and restart the hotspot).
+function presetLan(kind){
+  const base=(kind==='default')?'192.168.4':'203.0.113';
+  $('setApIp').value=base+'.1';
+  $('setApMask').value='255.255.255.0';
+  $('setDhcpStartIp').value=base+'.100';
+  $('setDhcpEndIp').value=base+'.200';
+  updateLanHint();
+  liveDirty.settings=true;
+  toast(t('preset_filled','Fields filled — press Save System Settings to apply'),true);
+}
+
+// ------------------------------------------------------------ system settings ----
+// Mirrors networkSettingsValidate() in Config.cpp for the hotspot LAN.
+// Returns '' when valid, otherwise a descriptive message. Also refreshes the
+// pool hint, auto-syncs the gateway (must equal hotspot IP for NAT/ARP) and
+// shows the private-range warning when the LAN is not in the public 203.0.113.0/24 range.
+function updateLanHint(){
+  const ip=$('setApIp').value.trim();
+  const mask=$('setApMask').value.trim()||'255.255.255.0';
+  const ds=$('setDhcpStartIp').value.trim();
+  const de=$('setDhcpEndIp').value.trim();
+  const gw=$('setApGw');
+  if(gw)gw.value=isIPv4(ip)?ip:'';
+  const warn=$('setLanWarn');
+  if(warn)warn.style.display=(!isIPv4(ip)||ipIsPublicRange(ip))?'none':'block';
+  const hint=$('setPoolHint');
+  let err='';
+  let ipw=0,mw=0,netw=0,bcw=0;
+  if(!isIPv4(ip))err=t('err_lan_ip','Hotspot IP must be a valid a.b.c.d address');
+  else{
+    const a=ip.split('.').map(Number);
+    if(a[0]===0||a[0]===127||a[0]>=224)err=t('err_lan_ip_bad','Hotspot IP is invalid');
+  }
+  if(!err&&!maskValid(mask))err=t('err_mask_invalid','Subnet mask is invalid (e.g. 255.255.255.0)');
+  if(!err){
+    ipw=ipToInt(ip);mw=ipToInt(mask);netw=(ipw&mw)>>>0;bcw=(netw|((~mw)>>>0))>>>0;
+    if(ipw===netw||ipw===bcw)err=t('err_lan_net_bc','Hotspot IP cannot be the network or broadcast address');
+  }
+  if(!err&&(!isIPv4(ds)||!isIPv4(de)))err=t('err_pool_invalid','DHCP pool start/end must be valid IPv4 addresses');
+  if(!err){
+    const dw=ipToInt(ds),ew=ipToInt(de);
+    if(((dw&mw)>>>0)!==netw||((ew&mw)>>>0)!==netw)err=t('err_pool_subnet','DHCP pool must be inside the hotspot subnet');
+    else if(dw===netw||ew===bcw||dw===bcw||ew===netw)err=t('err_pool_net_bc','DHCP pool cannot include network/broadcast addresses');
+    else if(dw>=ew)err=t('err_pool_order','DHCP pool start must be less than pool end');
+    else if((ew-dw)>100)err=t('err_pool_span','DHCP pool span must be 100 addresses or fewer');
+    else if(ipw>=dw&&ipw<=ew)err=t('err_pool_ap','Hotspot IP must be outside the DHCP pool range');
+  }
+  if(hint){
+    if(err){hint.textContent=err;hint.style.color='var(--red)';}
+    else{
+      const cnt=ipToInt(de)-ipToInt(ds)+1;
+      hint.textContent=t('lan_summary','Hotspot')+': '+ip+' \u00B7 '+t('gateway_lbl','Gateway')+': '+ip+' \u00B7 '+t('subnet_lbl','Subnet')+': '+mask+' \u00B7 '+t('dhcp_pool','DHCP pool')+': '+ds+' \u2013 '+de+' ('+cnt+' '+t('pool_count','addresses')+')';
+      hint.style.color='var(--gray)';
+    }
+  }
+  return err;
+}
+
+function fillSettingsForm(json){
+  $('setHotspotEnabled').checked=!!json.hotspot_enabled;
+  $('setAutoConnect').checked=!!json.auto_connect;
+  $('setClockPolicy').value=json.clock_policy==='deny'?'deny':'allow';
+  const ls=$('setLanguage');if(ls)ls.value=(json.language==='bn')?'bn':'en';
+  $('setChannel').value=json.ap_channel||1;
+  $('setMaxClients').value=json.ap_max_clients||4;
+  if(isIPv4(json.ap_ip))$('setApIp').value=json.ap_ip;
+  if(isIPv4(json.ap_gateway))$('setApGw').value=json.ap_gateway;
+  if(maskValid(json.ap_subnet))$('setApMask').value=json.ap_subnet;
+  if(isIPv4(json.dhcp_start))$('setDhcpStartIp').value=json.dhcp_start;
+  if(isIPv4(json.dhcp_end))$('setDhcpEndIp').value=json.dhcp_end;
+  updateLanHint();
+  liveDirty.settings=false;
+}
+
+async function loadSettings(){
+  if(_loading.settings)return;
+  _loading.settings=true;
+  try{
+    const {json}=await api('/admin/api/settings');
+    if(!json||!json.ok)return;
+    fillSettingsForm(json);
+    fillNetForm(json,true);
+    if(json.language&&((json.language==='bn')?'bn':'en')!==curLang)applyLang(json.language,true);
+  }finally{_loading.settings=false;}
+}
+
+async function saveSettings(){
+  const msg=$('settingsMsg');
+  const enabled=$('setHotspotEnabled').checked;
+  const auto=$('setAutoConnect').checked;
+  const policy=$('setClockPolicy').value;
+  const lang=$('setLanguage').value;
+  const ch=parseInt($('setChannel').value,10);
+  const mc=parseInt($('setMaxClients').value,10);
+  if(!(ch>=1&&ch<=13)){flashMsg(msg,t('err_channel','Channel must be 1-13'),false);return}
+  if(!(mc>=1&&mc<=4)){flashMsg(msg,t('err_maxclients','Max clients must be 1-4'),false);return}
+  const lerr=updateLanHint();
+  if(lerr){flashMsg(msg,lerr,false);return}
+  const ip=$('setApIp').value.trim();
+  const mask=$('setApMask').value.trim();
+  const ds=$('setDhcpStartIp').value.trim();
+  const de=$('setDhcpEndIp').value.trim();
+  const sp=new URLSearchParams({
+    hotspot_enabled:enabled?'true':'false',
+    auto_connect:auto?'true':'false',
+    clock_policy:policy,
+    language:(lang==='bn')?'bn':'en',
+    ap_channel:String(ch),
+    ap_max_clients:String(mc),
+    ap_ip:ip,
+    ap_gateway:ip,
+    ap_subnet:mask,
+    dhcp_start:ds,
+    dhcp_end:de
+  });
+  const staCb=$('staStatic');
+  if(staCb&&staCb.checked){
+    const sip=$('staIp').value.trim();
+    const sgw=$('staGw').value.trim();
+    const smask=$('staMask').value.trim()||'255.255.255.0';
+    const sdns=$('staDns').value.trim()||'0.0.0.0';
+    const serr=checkStaStatic(sip,sgw,smask,sdns);
+    if(serr){flashMsg(msg,serr,false);return}
+    sp.set('sta_static','true');
+    sp.set('sta_ip',sip);
+    sp.set('sta_gateway',sgw);
+    sp.set('sta_subnet',smask);
+    sp.set('sta_dns',sdns);
+  }else if(staCb){
+    sp.set('sta_static','false');
+  }
+  const {status,json}=await api('/admin/api/settings',{method:'POST',body:sp.toString()});
+  if(status===200&&json&&json.ok){
+    netFormDirty=false;
+    const nl=(json.language==='bn')?'bn':'en';
+    if(nl!==curLang)applyLang(nl,true);
+    fillSettingsForm(json);
+    let m=t('settings_saved','Settings saved.');
+    let long=false;
+    if(json.apply_scheduled){
+      m+=t('settings_restart',' Hotspot restarting — reconnect to WiFi and open http://')+(json.ap_ip||ip)+'/admin';
+      if(json.lockout_guard)m+=t('settings_lockout',' (Upstream router not connected: hotspot disabled, auto-recovery in 30 s.)');
+      long=true;
+    }
+    if(json.sta_apply_scheduled){
+      m+=t('settings_sta_apply',' Upstream static/DHCP settings are being applied — the connection may drop briefly.');
+      long=true;
+    }
+    flashMsg(msg,m,true,long?12000:4000);
+    toast(t('settings_saved_toast','Settings saved'),true);
+    loadNetworkStatus();
+  }else{
+    flashMsg(msg,(json&&json.error)||t('save_failed','Save failed'),false);
+  }
+}
+
+// ---------------------------------------------------------------- storage ----
+async function loadStorage(){
+  if(_loading.storage)return;
+  _loading.storage=true;
+  try{
+    const {json}=await api('/admin/api/storage');
+    if(!json||!json.ok)return;
+    const pct=json.fs_total?Math.round(json.fs_used/json.fs_total*100):0;
+    $('storageSummary').textContent=t('storage_used','Used')+' '+fmtBytes(json.fs_used)+' '+t('of_l','of')+' '+fmtBytes(json.fs_total)+' ('+pct+'%) \u00B7 '+t('free_l','Free')+' '+fmtBytes(json.fs_free)+' \u00B7 LittleFS';
+    $('storageBar').style.width=pct+'%';
+    $('storageBar').style.background=pct>90?'var(--red)':(pct>75?'var(--amber)':'var(--cyan)');
+    const tbody=document.querySelector('#storageTable tbody');
+    tbody.innerHTML='';
+    const files=json.files||[];
+    if(!files.length){tbody.innerHTML='<tr><td colspan="2" style="color:var(--gray)">'+t('no_files','No known files')+'</td></tr>';return}
+    files.forEach(f=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td class="mono">'+esc(f.path)+'</td><td>'+fmtBytes(f.size)+'</td>';
+      tbody.appendChild(tr);
+    });
+  }finally{_loading.storage=false;}
+}
+async function cleanupStorage(){
+  const {status,json}=await api('/admin/api/storage',{method:'POST',body:'action=cleanup'});
+  if(status===200&&json&&json.ok){
+    flashMsg($('storageMsg'),t('cleanup_done','Cleanup done — removed')+' '+json.removed_count+' '+t('temp_files','stale temp file(s)'),true);
+    toast(t('removed','Removed')+' '+json.removed_count+' '+t('temp_files','temp file(s)'),true);
+    loadStorage();
+  }else{
+    flashMsg($('storageMsg'),(json&&json.error)||t('cleanup_failed','Cleanup failed'),false);
+  }
+}
+
+// Settings → Language: apply immediately to this admin panel AND persist so
+// the customer portal (/api/portal) picks up the same language right away.
+async function persistLanguage(){
+  const lang=($('setLanguage').value==='bn')?'bn':'en';
+  applyLang(lang,true);
+  try{
+    const {status,json}=await api('/admin/api/settings',{method:'POST',body:'language='+lang});
+    if(status===200&&json&&json.ok){
+      const saved=(json.language==='bn')?'bn':'en';
+      if(saved!==curLang)applyLang(saved,true);
+      if($('setLanguage'))$('setLanguage').value=saved;
+    }else{
+      flashMsg($('settingsMsg'),(json&&json.error)||t('lang_save_failed','Language save failed'),false);
+    }
+  }catch(_){
+    flashMsg($('settingsMsg'),t('lang_save_failed','Language save failed'),false);
+  }
+}
+
+// --------------------------------------------------------------- settings ----
+async function changePassword(){
+  const pw=$('newPassword').value;
+  const cfEl=$('confirmPassword');
+  const cf=cfEl?cfEl.value:'';
+  if(pw.length<4){flashMsg($('pwMsg'),t('pw_too_short','Password must be at least 4 characters'),false);return}
+  if(pw!==cf){flashMsg($('pwMsg'),t('pw_mismatch','New password and confirm password do not match'),false);if(cfEl){cfEl.focus();cfEl.select()}return}
+  const {status,json}=await api('/admin/api/password',{method:'POST',body:'password='+encodeURIComponent(pw)});
+  if(status===200&&json&&json.ok){flashMsg($('pwMsg'),t('pw_changed','Password changed'),true);toast(t('pw_changed','Password changed'),true);$('newPassword').value='';if(cfEl)cfEl.value=''}
+  else{flashMsg($('pwMsg'),(json&&json.error)||t('change_failed','Change failed'),false)}
+}
+
+async function downloadBackup(){
+  let r;
+  try{r=await fetch('/admin/api/backup',{credentials:'same-origin'})}
+  catch(_){toast(t('backup_failed','Backup failed — device unreachable'),false);return}
+  if(r.status===401){
+    adminToken=null;
+    try{sessionStorage.removeItem('famadmin')}catch(_){}
+    showLogin();applyLang(curLang,false);
+    flashMsg($('loginError'),t('session_expired','Session expired — please sign in again'),false,6000);
+    return;
+  }
+  if(r.status!==200){toast(t('backup_failed','Backup failed'),false);return}
+  const blob=await r.blob();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='famhotspot-backup.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast(t('backup_downloaded','Backup downloaded'),true);
+}
+
+async function restoreBackup(input){
+  const file=input.files[0];
+  if(!file)return;
+  if(!confirm(t('confirm_restore','Restore configuration from')+' "'+file.name+'"? '+t('confirm_restore2','The device will reboot and replace current settings.'))){input.value='';return}
+  const text=await file.text();
+  const {status,json}=await api('/admin/api/restore',{method:'POST',body:text,headers:{'Content-Type':'application/json'}});
+  if(status===200&&json&&json.ok){flashMsg($('backupMsg'),t('restore_ok','Restored — device rebooting...'),true,8000);toast(t('restore_ok_toast','Backup restored — rebooting'),true)}
+  else{flashMsg($('backupMsg'),(json&&json.error)||t('restore_failed','Restore failed'),false)}
+  input.value='';
+}
+
+// ----------------------------------------------------- device control ------
+// Reboot keeps all settings; Factory Reset wipes every /config file and
+// reboots to the factory defaults (AP 192.168.4.1, admin password "admin").
+async function rebootDevice(){
+  if(!confirm(t('confirm_reboot','Reboot the device now? Customers will be disconnected briefly.')))return;
+  const {status,json}=await api('/admin/api/system/reboot',{method:'POST',body:''});
+  if(status===200&&json&&json.ok){
+    flashMsg($('sysMsg'),t('reboot_ok','Rebooting... the device will be back in a few seconds.'),true,10000);
+    toast(t('reboot_ok_toast','Rebooting device'),true);
+  }else{
+    flashMsg($('sysMsg'),(json&&json.error)||t('reboot_failed','Reboot failed'),false);
+  }
+}
+async function factoryResetDevice(){
+  if(!confirm(t('confirm_reset','Factory reset will DELETE all settings, vouchers, packages, sessions and the admin password, then reboot to 192.168.4.1. Continue?')))return;
+  if(!confirm(t('confirm_reset2','Are you absolutely sure? This cannot be undone.')))return;
+  const {status,json}=await api('/admin/api/system/reset',{method:'POST',body:'confirm=1'});
+  if(status===200&&json&&json.ok){
+    flashMsg($('sysMsg'),t('reset_ok','Factory reset done — rebooting. After reboot connect to WiFi FAMHOTSPOT-Diag and open http://192.168.4.1/admin (password: admin).'),true,15000);
+    toast(t('reset_ok_toast','Factory reset — rebooting'),true);
+  }else{
+    flashMsg($('sysMsg'),(json&&json.error)||t('reset_failed','Factory reset failed'),false);
+  }
+}
+
+// ------------------------------------------------------------------ boot ----
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+if($('setLanguage'))$('setLanguage').addEventListener('change',persistLanguage);
+['setApIp','setApMask','setDhcpStartIp','setDhcpEndIp'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',updateLanHint);});
+if($('genTtlMode'))$('genTtlMode').addEventListener('change',updateGenTtl);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('addClientModal')&&$('addClientModal').classList.contains('open'))closeAddClient()});
+// ------------------------------------------------------------- live updates --
+// Every panel is refreshed in place every 5 s (only the active tab, one
+// request at a time through the serial api() queue). Editable forms
+// (Packages, Payment, Portal, Network, Settings) are never overwritten while
+// the admin has unsaved edits or is focused in a field. Remaining-time
+// countdowns, Uptime and the Clock tick locally every second, so no page
+// reload is ever needed to see current values.
+function markLiveDirty(p){return ()=>{liveDirty[p]=true;};}
+['payment','portal','settings'].forEach(p=>{
+  const el=$('panel-'+p);
+  if(!el)return;
+  el.addEventListener('input',markLiveDirty(p));
+  el.addEventListener('change',markLiveDirty(p));
+});
+async function liveRefreshPanel(){
+  if(document.hidden||refreshBusy||livePollBusy)return;
+  if(!$('dashView')||$('dashView').style.display==='none')return;
+  const active=document.querySelector('.tab.active');
+  const p=active?active.dataset.panel:'';
+  livePollBusy=true;
+  try{
+    if(p==='dashboard'){await loadDashboard();}
+    else if(p==='vouchers'&&!passwordMode){await loadVouchers(true);}
+    else if(p==='packages'&&!passwordMode){if(!packageEditorDirty&&!focusInPanel('#packageEditor'))await loadPackagesEditor();}
+    else if(p==='clients'){await loadClients();}
+    else if(p==='macs'){await loadBlocked();}
+    else if(p==='payment'&&!passwordMode){if(!liveDirty.payment&&!focusInPanel('#panel-payment'))await loadPayment();}
+    else if(p==='network'){await loadNetworkStatus();}
+    else if(p==='portal'&&!passwordMode){if(!liveDirty.portal&&!focusInPanel('#panel-portal'))await loadPortal();}
+    else if(p==='settings'){
+      if(!liveDirty.settings&&!focusInPanel('#panel-settings > .card:first-child'))await loadSettings();
+      await loadLog();await loadStorage();
+    }
+  }catch(_){}
+  finally{livePollBusy=false;}
+}
+let liveTickBusy=false,zeroRefreshArmed=false,lastZeroRefreshAt=0;
+function tickLive(){
+  if(document.hidden||liveTickBusy)return;
+  if(!$('dashView')||$('dashView').style.display==='none')return;
+  liveTickBusy=true;
+  try{
+    const nowMs=Date.now();
+    document.querySelectorAll('[data-rem]').forEach(el=>{
+      const raw=Number(el.dataset.rem),at=Number(el.dataset.remAt)||nowMs,kind=el.dataset.remKind||'client';
+      const txt=liveRemainText(raw,at,kind);
+      if(el.textContent!==txt)el.textContent=txt;
+      if(raw>=0&&raw-Math.floor((nowMs-at)/1000)<=0&&!el._zeroDone){
+        el._zeroDone=true;
+        if(nowMs-lastZeroRefreshAt>5000){zeroRefreshArmed=true;}
+      }
+    });
+    const ue=$('uptimeLive');
+    if(ue&&uptimeBase!=null){const txt=fmtUptime(uptimeBase+Math.floor((nowMs-uptimeAt)/1000));if(ue.textContent!==txt)ue.textContent=txt;}
+    const cu=$('clkUtc'),cd=$('clkDhaka');
+    if((cu||cd)&&clockBase!=null){
+      const iso=new Date((clockBase+Math.floor((nowMs-clockAt)/1000))*1000).toISOString().slice(0,19)+'Z';
+      if(cu&&cu.textContent!==iso)cu.textContent=iso;
+      const dk=fmtUtc(iso);
+      if(cd&&cd.textContent!==dk)cd.textContent=dk;
+    }
+    if(zeroRefreshArmed){
+      zeroRefreshArmed=false;lastZeroRefreshAt=nowMs;
+      const active=document.querySelector('.tab.active');
+      const p=active?active.dataset.panel:'';
+      if(p==='clients'&&!livePollBusy)loadClients();
+      else if(p==='dashboard')liveRefreshPanel();
+    }
+  }catch(_){}
+  finally{liveTickBusy=false;}
+}
+setInterval(tickLive,1000);
+setInterval(liveRefreshPanel,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickLive();liveRefreshPanel();}});
+// Boot: fetch the persisted language (public /api/portal) so the login page is
+// translated too, then probe the admin session cookie.
+loadBootLang().then(()=>tryAutoLogin());
+</script>
+</body>
+</html>

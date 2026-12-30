@@ -1,0 +1,18 @@
+# PlatformIO build output
+.pio/
+.vscode/
+bin/
+
+# Python / local caches
+__pycache__/
+*.py[cod]
+*.log
+
+# Flasher / local settings
+settings.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/

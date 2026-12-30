@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAM HOTSPOT</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy-dark:#0a0f1e;--navy:#0F172A;--navy-mid:#1E293B;--navy-light:#334155;--cyan:#06B6D4;--cyan-glow:#22d3ee;--cyan-subtle:rgba(6,182,212,0.15);--white:#F8FAFC;--gray:#94A3B8;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--radius:16px;--radius-sm:10px}
+html{font-size:16px}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--navy-dark);color:var(--white);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;overflow-x:hidden}
+.bg-pattern{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 600px 400px at 20% 15%,rgba(6,182,212,0.08) 0%,transparent 70%),radial-gradient(ellipse 500px 500px at 80% 85%,rgba(6,182,212,0.06) 0%,transparent 70%)}
+.container{position:relative;z-index:1;width:100%;max-width:460px;padding:0 16px}
+.header{text-align:center;padding:32px 0 20px}
+.logo-ring{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0891b2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 0 32px rgba(6,182,212,0.3),0 0 64px rgba(6,182,212,0.1)}
+.logo-icon{font-size:32px}
+.header h1{font-size:1.5rem;font-weight:700;letter-spacing:0.5px;margin-bottom:4px;word-break:break-word}
+.header p.subtitle{color:var(--gray);font-size:0.85rem;font-weight:400}
+.welcome-banner{background:linear-gradient(135deg,rgba(6,182,212,0.14),rgba(6,182,212,0.04));border:1px solid rgba(6,182,212,0.25);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:0.82rem;line-height:1.5;color:var(--white)}
+.status-banner{background:var(--navy-mid);border:1px solid rgba(6,182,212,0.2);border-radius:var(--radius-sm);padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px currentColor}
+.status-dot.offline{background:var(--red);color:var(--red)}
+.status-dot.online{background:var(--green);color:var(--green)}
+.status-text{flex:1;min-width:0}
+.status-label{font-size:0.82rem;font-weight:600;margin-bottom:2px}
+.status-label.offline{color:var(--red)}
+.status-label.online{color:var(--green)}
+.status-desc{font-size:0.72rem;color:var(--gray)}
+.session-panel{background:var(--cyan-subtle);border:1px solid rgba(6,182,212,0.25);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px}
+.session-panel .sp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.session-panel .sp-pkg{font-size:0.9rem;font-weight:700}
+.session-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.session-grid .sg-cell{background:rgba(10,15,30,0.45);border-radius:8px;padding:8px 10px;text-align:center}
+.sg-label{font-size:0.62rem;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.sg-value{font-size:0.8rem;font-weight:600;font-variant-numeric:tabular-nums}
+.sg-value.timer{color:var(--cyan);font-size:1.05rem;font-weight:700}
+.btn-logout{padding:9px 18px;background:transparent;border:2px solid var(--cyan);border-radius:var(--radius-sm);color:var(--cyan);font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;width:100%}
+.btn-logout:hover{background:var(--cyan);color:var(--navy-dark)}
+.session-actions{display:flex;flex-wrap:wrap;gap:8px}
+.session-actions .btn-logout{flex:1 1 130px;width:auto}
+.btn-session{padding:9px 14px;background:var(--cyan);border:2px solid var(--cyan);border-radius:var(--radius-sm);color:var(--navy-dark);font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.2s;flex:1 1 130px}
+.btn-session:hover{filter:brightness(1.1)}
+.success-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.success-actions .btn-session,.success-actions .btn-logout,.success-actions .btn-disconnect{flex:1 1 130px;width:auto;padding:10px 12px;font-size:0.8rem}
+.section-title{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray);margin-bottom:12px;padding-left:2px}
+.packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:12px}
+.package-card{background:var(--navy-mid);border:2px solid var(--navy-light);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:all 0.2s ease;position:relative;overflow:hidden;min-width:0}
+.package-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,182,212,0.1),transparent 60%);opacity:0;transition:opacity 0.2s;pointer-events:none}
+.package-card:hover,.package-card.selected{border-color:var(--cyan);box-shadow:0 4px 18px rgba(6,182,212,0.16)}
+.package-card:hover::before,.package-card.selected::before{opacity:1}
+.package-card.selected::after{content:'\2713';position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--cyan);color:var(--navy-dark);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2}
+.package-top{display:flex;align-items:center;gap:8px;min-width:0;padding-right:16px;position:relative;z-index:1}
+.package-icon{width:32px;height:32px;border-radius:9px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.package-info{flex:1;min-width:0}
+.package-name{font-size:0.86rem;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.package-detail{font-size:0.66rem;color:var(--gray);line-height:1.35}
+.package-desc{font-size:0.66rem;color:var(--gray);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;position:relative;z-index:1}
+.package-price{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px;border-top:1px solid rgba(51,65,85,0.6);position:relative;z-index:1}
+.price-amount{font-size:1.02rem;font-weight:800;color:var(--cyan);white-space:nowrap}
+.price-period{font-size:0.6rem;color:var(--gray);white-space:nowrap}
+.buy-guide{background:var(--navy-mid);border:1px dashed rgba(6,182,212,0.35);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:22px;font-size:0.76rem;line-height:1.55;color:var(--gray)}
+.buy-guide b{color:var(--white)}
+.buy-guide .bg-pkg{color:var(--cyan);font-weight:700;margin-bottom:4px;display:block}
+.free-trial-box{background:linear-gradient(135deg,rgba(245,158,11,0.16),rgba(16,185,129,0.1));border:1px solid rgba(245,158,11,0.45);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px;text-align:center}
+.free-trial-title{font-size:0.9rem;font-weight:700;color:var(--white);margin-bottom:4px}
+.free-trial-desc{font-size:0.74rem;color:var(--gray);line-height:1.5;margin-bottom:12px}
+.btn-free-trial{display:block;width:100%;padding:13px 16px;background:linear-gradient(135deg,var(--amber),#f97316);border:none;border-radius:var(--radius-sm);color:#1c1204;font-size:0.9rem;font-weight:800;cursor:pointer;line-height:1.35;font-family:inherit;transition:transform 0.15s,filter 0.15s}
+.btn-free-trial:hover{transform:scale(1.02);filter:brightness(1.05)}
+.btn-free-trial:disabled{opacity:0.65;cursor:wait;transform:none}
+.voucher-section{margin-bottom:22px}
+.voucher-form{display:flex;gap:10px}
+.voucher-input-wrap{flex:1;position:relative}
+.voucher-input{width:100%;padding:14px 16px;background:var(--navy-mid);border:2px solid var(--navy-light);border-radius:var(--radius-sm);color:var(--white);font-size:0.95rem;font-family:'Courier New',Courier,monospace;font-weight:600;letter-spacing:2px;outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+.voucher-input::placeholder{color:var(--navy-light);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:400;letter-spacing:0}
+.voucher-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,0.2)}
+.btn-connect{padding:14px 22px;background:linear-gradient(135deg,var(--cyan),#0891b2);border:none;border-radius:var(--radius-sm);color:var(--navy-dark);font-size:0.9rem;font-weight:700;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;white-space:nowrap}
+.btn-connect:hover{transform:scale(1.04);box-shadow:0 4px 16px rgba(6,182,212,0.3)}
+.btn-connect:active{transform:scale(0.98)}
+.btn-connect{text-align:center}
+.btn-connect:disabled{opacity:0.6;cursor:wait;transform:none}
+.mac-help-row{margin-top:12px}
+.btn-link{background:transparent;border:1px dashed rgba(6,182,212,0.4);color:var(--cyan);border-radius:var(--radius-sm);padding:9px 12px;font-size:0.74rem;font-weight:600;cursor:pointer;width:100%;line-height:1.45;transition:background 0.2s,border-color 0.2s;font-family:inherit}
+.btn-link:hover{background:var(--cyan-subtle);border-color:var(--cyan)}
+.copy-btn{padding:4px 10px;background:transparent;border:1px solid rgba(6,182,212,0.45);border-radius:8px;color:var(--cyan);font-size:0.68rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 0.2s,color 0.2s,border-color 0.2s;flex-shrink:0;font-family:inherit}
+.copy-btn:hover{background:var(--cyan-subtle)}
+.copy-btn.copied{border-color:var(--green);color:var(--green);background:rgba(16,185,129,0.12)}
+.custom-link-box{background:linear-gradient(135deg,rgba(6,182,212,0.12),rgba(6,182,212,0.03));border:1px solid rgba(6,182,212,0.3);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px}
+.btn-custom-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;background:linear-gradient(135deg,var(--cyan),#0891b2);color:var(--navy-dark);border-radius:var(--radius-sm);font-size:0.88rem;font-weight:700;text-decoration:none;transition:transform 0.15s;text-align:center;word-break:break-word;line-height:1.35}
+.btn-custom-link:hover{transform:scale(1.02)}
+.custom-link-desc{font-size:0.74rem;color:var(--gray);line-height:1.5;margin-top:8px;text-align:center;white-space:pre-line}
+.form-feedback{margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm);font-size:0.78rem;display:none;line-height:1.45}
+.form-feedback.success{display:block;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.form-feedback.error{display:block;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:var(--red)}
+.quick-links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px}
+.quick-link{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:11px 6px;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;text-decoration:none;color:var(--white);display:block}
+.quick-link:hover{border-color:var(--cyan);background:var(--cyan-subtle)}
+.ql-icon{font-size:17px;margin-bottom:4px}
+.ql-text{font-size:0.68rem;font-weight:500}
+.payment-section{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px}
+.payment-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0}
+.payment-row:not(:last-child){border-bottom:1px solid var(--navy-light)}
+.payment-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0;padding-top:2px}
+.payment-body{flex:1;min-width:0}
+.payment-label{font-size:0.72rem;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.payment-number-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.payment-number{font-size:0.95rem;font-weight:700;font-family:'Courier New',monospace;word-break:break-all;flex:1;min-width:0}
+.payment-inst{font-size:0.72rem;color:var(--gray);margin-top:3px;line-height:1.45}
+.pay-for{font-size:0.78rem;color:var(--cyan);margin-bottom:8px;font-weight:600}
+.pay-ref{background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.25);border-radius:var(--radius-sm);padding:10px 12px;font-size:0.74rem;line-height:1.5;color:var(--white);margin-bottom:14px}
+.pay-ref b{color:var(--cyan)}
+.support-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.support-actions .btn-wa,.support-actions .btn-call{flex:1 1 160px;width:auto;margin:0}
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;background:#25D366;color:#06210f;border-radius:var(--radius-sm);font-size:0.84rem;font-weight:700;text-decoration:none;transition:transform 0.15s;text-align:center;line-height:1.35}
+.btn-wa:hover{transform:scale(1.02)}
+.btn-wa.disabled,.btn-call.disabled{opacity:0.45;pointer-events:none}
+.btn-call{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;background:linear-gradient(135deg,var(--cyan),#0891b2);color:var(--navy-dark);border-radius:var(--radius-sm);font-size:0.84rem;font-weight:700;text-decoration:none;transition:transform 0.15s;text-align:center;line-height:1.35}
+.btn-call:hover{transform:scale(1.02)}
+.steps{counter-reset:step;list-style:none;font-size:0.75rem;color:var(--gray);line-height:1.5}
+.steps li{position:relative;padding-left:26px;margin-bottom:7px}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--cyan-subtle);color:var(--cyan);font-size:0.66rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.info-box{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:12px 16px;font-size:0.76rem;line-height:1.55;color:var(--gray);margin-bottom:16px;white-space:pre-line}
+.info-box b{color:var(--white)}
+details.terms{margin-bottom:16px}
+details.terms summary{cursor:pointer;font-size:0.74rem;color:var(--gray);font-weight:600;padding:8px 0}
+details.terms .terms-body{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:12px 16px;font-size:0.74rem;line-height:1.55;color:var(--gray);white-space:pre-line}
+.admin-footer{text-align:center;padding:16px 0 26px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.admin-link{color:var(--gray);font-size:0.72rem;text-decoration:none;transition:color 0.2s}
+.admin-link:hover{color:var(--cyan)}
+.lang-toggle{padding:8px 18px;background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:999px;color:var(--gray);font-size:0.76rem;font-weight:600;cursor:pointer;transition:border-color 0.2s,color 0.2s;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.lang-toggle:hover{border-color:var(--cyan);color:var(--cyan)}
+.modal-mask{position:fixed;inset:0;z-index:200;background:rgba(10,15,30,0.86);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
+.modal-mask.show{display:flex}
+.modal-card{background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:var(--radius);max-width:440px;width:100%;max-height:86vh;overflow-y:auto;padding:18px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.modal-title{font-size:0.95rem;font-weight:700;color:var(--white);line-height:1.4}
+.modal-close{background:transparent;border:1px solid var(--navy-light);color:var(--gray);border-radius:8px;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;flex-shrink:0;font-family:inherit}
+.modal-close:hover{border-color:var(--cyan);color:var(--cyan)}
+.modal-intro{font-size:0.76rem;color:var(--gray);line-height:1.55;margin-bottom:12px}
+.modal-step{background:rgba(10,15,30,0.45);border:1px solid var(--navy-light);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px}
+.modal-step h4{font-size:0.78rem;color:var(--cyan);margin-bottom:4px}
+.modal-step p{font-size:0.74rem;color:var(--gray);line-height:1.55}
+.modal-note{font-size:0.72rem;color:var(--amber);line-height:1.5;margin:10px 0 14px}
+.modal-actions{display:flex;justify-content:flex-end;margin-top:6px}
+.btn-modal-close{padding:9px 20px;background:var(--cyan);border:none;border-radius:var(--radius-sm);color:var(--navy-dark);font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit}
+.success-overlay{position:fixed;inset:0;z-index:100;background:rgba(10,15,30,0.92);display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:16px}
+.success-overlay.show{display:flex}
+.success-box{background:var(--navy-mid);border:2px solid var(--green);border-radius:var(--radius);padding:30px 26px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.45);max-width:340px;width:100%}
+.success-check{width:60px;height:60px;border-radius:50%;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px}
+.success-title{font-size:1.2rem;font-weight:700;color:var(--green);margin-bottom:8px}
+.success-desc{font-size:0.82rem;color:var(--gray);margin-bottom:14px;line-height:1.5}
+.success-meta{font-size:0.76rem;color:var(--white);line-height:1.7;margin-bottom:14px}
+.success-meta b{color:var(--cyan)}
+.success-timer{background:var(--cyan-subtle);border:1px solid rgba(6,182,212,0.25);border-radius:var(--radius-sm);padding:10px 16px;margin-bottom:16px}
+.success-timer .timer-label{font-size:0.66rem;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.success-timer .timer-value{font-size:1.45rem;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
+.btn-disconnect{padding:12px 28px;background:transparent;border:2px solid var(--cyan);border-radius:var(--radius-sm);color:var(--cyan);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-disconnect:hover{background:var(--cyan);color:var(--navy-dark)}
+@media(max-width:360px){.container{padding:0 12px}.header h1{font-size:1.3rem}.package-card{padding:12px}.voucher-form{flex-direction:column}.btn-connect{width:100%}.quick-links{grid-template-columns:repeat(2,1fr)}.session-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+  <div class="header">
+    <div class="logo-ring"><span class="logo-icon">&#9889;</span></div>
+    <h1 id="brandTitle">FAM <span>HOTSPOT</span></h1>
+    <p class="subtitle" id="brandSubtitle" data-i18n="brand_subtitle">Secure Internet Gateway</p>
+  </div>
+  <div class="welcome-banner" id="welcomeBox" style="display:none"></div>
+  <div class="status-banner">
+    <div class="status-dot offline" id="statusDot"></div>
+    <div class="status-text">
+      <div class="status-label offline" id="statusLabel" data-i18n="not_connected">Not Connected</div>
+      <div class="status-desc" id="statusDesc" data-i18n="status_desc_off">Enter a voucher code above or select a plan below</div>
+    </div>
+  </div>
+  <div class="free-trial-box" id="freeTrialBox" style="display:none">
+    <div class="free-trial-title" id="freeTrialTitle">Free internet for payment</div>
+    <div class="free-trial-desc" id="freeTrialDesc"></div>
+    <button type="button" class="btn-free-trial" id="freeTrialBtn" onclick="startFreeTrial()">Get 5 mins free internet to make payment</button>
+    <div class="form-feedback" id="freeTrialFeedback"></div>
+  </div>
+  <div class="session-panel" id="sessionPanel" style="display:none;">
+    <div class="sp-head">
+      <div class="sp-pkg" id="sessPackage" data-i18n="active_plan">Active plan</div>
+      <span class="pill" id="sessPill" data-i18n="active_pill" style="background:rgba(16,185,129,0.15);color:var(--green);font-size:0.66rem;font-weight:700;padding:3px 9px;border-radius:10px">ACTIVE</span>
+    </div>
+    <div class="session-grid">
+      <div class="sg-cell"><div class="sg-label" data-i18n="started">Started</div><div class="sg-value" id="sessStarted">&mdash;</div></div>
+      <div class="sg-cell"><div class="sg-label" data-i18n="expires">Expires</div><div class="sg-value" id="sessExpires">&mdash;</div></div>
+      <div class="sg-cell"><div class="sg-label" data-i18n="remaining">Remaining</div><div class="sg-value timer" id="timerDisplay">00:00:00</div></div>
+    </div>
+    <div class="session-actions">
+      <button class="btn-session" onclick="updatePackage()" data-i18n="btn_update_pkg">Update package</button>
+      <button class="btn-logout" onclick="useAnotherVoucher()" data-i18n="btn_another_voucher">Use another voucher</button>
+      <button class="btn-logout" onclick="doLogout()" data-i18n="btn_logout">Log Out / Disconnect</button>
+    </div>
+  </div>
+  <div class="voucher-section">
+    <div class="section-title" data-i18n="sec_voucher">Voucher Code</div>
+    <form class="voucher-form" id="voucherForm" onsubmit="submitVoucher(event)">
+      <div class="voucher-input-wrap"><input type="text" class="voucher-input" id="voucherInput" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off" spellcheck="false" inputmode="text"></div>
+      <button type="submit" class="btn-connect" id="connectBtn" data-i18n="connect_btn">Connect</button>
+    </form>
+    <div class="form-feedback" id="feedbackSuccess"></div>
+    <div class="form-feedback" id="feedbackError"></div>
+    <div class="mac-help-row">
+      <button type="button" class="btn-link" id="macHelpBtn" onclick="openMacModal()" data-i18n="mac_help_btn">&#128273; Using a randomized MAC? How to use your device's real MAC address</button>
+    </div>
+  </div>
+  <div id="plans">
+    <div class="section-title" data-i18n="sec_plans">Internet Plans</div>
+    <div class="packages" id="packageList">
+      <!-- Package cards are rendered dynamically from GET /api/packages -->
+    </div>
+    <div class="buy-guide" id="buyGuide">
+      <span class="bg-pkg" id="guidePkg"></span>
+      <span id="guideText">Select a plan, pay via bKash or Nagad, then send your Transaction ID on WhatsApp to receive a voucher code.</span>
+    </div>
+  </div>
+  <div class="quick-links">
+    <a href="#plans" class="quick-link"><div class="ql-icon">&#128230;</div><div class="ql-text" data-i18n="ql_plans">Plans</div></a>
+    <a href="#payment" class="quick-link"><div class="ql-icon">&#128179;</div><div class="ql-text" data-i18n="ql_pay">How to Pay</div></a>
+    <a href="#" class="quick-link" onclick="checkStatus();return false;"><div class="ql-icon">&#128200;</div><div class="ql-text" data-i18n="ql_status">My Status</div></a>
+    <a href="#" class="quick-link" onclick="doLogout();return false;"><div class="ql-icon">&#10145;</div><div class="ql-text" data-i18n="ql_logout">Log Out</div></a>
+  </div>
+  <div class="custom-link-box" id="customLinkBox" style="display:none">
+    <a class="btn-custom-link" id="customLinkBtn" href="#" target="_blank" rel="noopener">&#128279; <span id="customLinkLabel"></span></a>
+    <div class="custom-link-desc" id="customLinkDesc"></div>
+  </div>
+  <div id="payment">
+    <div class="section-title" data-i18n="sec_pay">How to Pay</div>
+    <div class="payment-section">
+      <div class="pay-for" id="payFor"></div>
+      <div class="payment-row"><div class="payment-icon">&#128176;</div><div class="payment-body"><div class="payment-label">bKash</div><div class="payment-number-row"><div class="payment-number" id="payBkashNum">&mdash;</div><button type="button" class="copy-btn" id="copyBkashBtn" onclick="copyPayNumber('payBkashNum',this)" data-i18n="copy_btn">Copy</button></div><div class="payment-inst" id="payBkashInst"></div></div></div>
+      <div class="payment-row"><div class="payment-icon">&#128176;</div><div class="payment-body"><div class="payment-label">Nagad</div><div class="payment-number-row"><div class="payment-number" id="payNagadNum">&mdash;</div><button type="button" class="copy-btn" id="copyNagadBtn" onclick="copyPayNumber('payNagadNum',this)" data-i18n="copy_btn">Copy</button></div><div class="payment-inst" id="payNagadInst"></div></div></div>
+    </div>
+    <div class="pay-ref" id="payRefBox" style="display:none"><b><span data-i18n="pay_ref_lbl">Payment reference:</span></b> <span id="payRefText"></span></div>
+    <div class="section-title" style="margin-top:16px" data-i18n="sec_how">How It Works</div>
+    <ol class="steps" style="margin-bottom:16px">
+      <li data-i18n="step1">Select an internet plan above and note its price.</li>
+      <li data-i18n="step2">Send the payment to the bKash or Nagad number shown.</li>
+      <li data-i18n="step3">Contact the administrator on WhatsApp with your Transaction ID.</li>
+      <li data-i18n="step4">Receive your voucher code and enter it above to connect.</li>
+    </ol>
+    <div class="support-actions">
+      <a class="btn-wa" id="waLink" href="#" target="_blank" rel="noopener">&#128172; <span id="waLabel">Contact Support on WhatsApp</span></a>
+      <a class="btn-call" id="callLink" href="#">&#128222; <span id="callLabel">Call Now</span></a>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:20px" data-i18n="sec_support">Support</div>
+  <div class="info-box" id="supportBox" style="display:none"></div>
+  <details class="terms" id="termsBox" style="display:none">
+    <summary data-i18n="terms_title">Terms of Use / Fair Usage</summary>
+    <div class="terms-body" id="termsText"></div>
+  </details>
+  <div class="admin-footer">
+    <a href="/admin" class="admin-link">&#9881;&#65039; <span data-i18n="admin_panel">Administrator Panel</span></a>
+    <button type="button" class="lang-toggle" id="langToggle" onclick="togglePortalLang()">&#127760; <span id="langToggleText">English</span></button>
+  </div>
+</div>
+<div class="modal-mask" id="macModal" onclick="if(event.target===this)closeMacModal()" role="dialog" aria-modal="true" aria-labelledby="macModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="macModalTitle" data-i18n="mac_modal_title">Use your device's real (physical) MAC address</div>
+      <button type="button" class="modal-close" onclick="closeMacModal()" aria-label="Close">&times;</button>
+    </div>
+    <p class="modal-intro" data-i18n="mac_modal_intro">Android and iPhone use a random Wi-Fi MAC address (Randomized MAC / Private Wi-Fi Address) for each network by default. Turn that off for this hotspot so your device keeps one fixed identity for your voucher session.</p>
+    <div class="modal-step">
+      <h4 data-i18n="mac_android_title">Android</h4>
+      <p data-i18n="mac_android_body">Settings → Wi-Fi → tap the gear/settings icon next to the hotspot name → Privacy (or MAC address type) → choose Phone MAC / Device MAC (not Randomized MAC). Disconnect and reconnect to the hotspot.</p>
+    </div>
+    <div class="modal-step">
+      <h4 data-i18n="mac_iphone_title">iPhone (iOS)</h4>
+      <p data-i18n="mac_iphone_body">Settings → Wi-Fi → tap the &quot;i&quot; icon next to the hotspot name → turn OFF Private Wi-Fi Address (or Private Address) → Rejoin the network.</p>
+    </div>
+    <div class="modal-step">
+      <h4 data-i18n="mac_windows_title">Laptop (Windows)</h4>
+      <p data-i18n="mac_windows_body">Settings → Network &amp; Internet → Wi-Fi → Manage known networks → select the hotspot → Properties → turn OFF Random hardware addresses. Reconnect to the hotspot.</p>
+    </div>
+    <p class="modal-note" data-i18n="mac_modal_note">After changing the setting, disconnect and reconnect to the hotspot, then enter your voucher code. Menu names may vary slightly by phone model and OS version.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-close" onclick="closeMacModal()" data-i18n="close_btn">Close</button>
+    </div>
+  </div>
+</div>
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-check">&#10003;</div>
+    <div class="success-title" data-i18n="connected_title">Connected!</div>
+    <div class="success-desc" data-i18n="connected_desc">Your internet session is now active. Enjoy browsing securely.</div>
+    <div class="success-desc" id="closeHint" style="display:none;margin-top:6px;font-weight:600" data-i18n="close_hint">You can now close this window.</div>
+    <div class="success-meta" id="overlayMeta"></div>
+    <div class="success-timer">
+      <div class="timer-label" data-i18n="time_remaining">Time Remaining</div>
+      <div class="timer-value" id="timerOverlay">00:00:00</div>
+    </div>
+    <div class="success-actions">
+      <button class="btn-session" onclick="updatePackage()" data-i18n="btn_update_pkg">Update package</button>
+      <button class="btn-logout" onclick="useAnotherVoucher()" data-i18n="btn_another_voucher">Use another voucher</button>
+      <button class="btn-disconnect" onclick="doLogout()" data-i18n="btn_disconnect">Disconnect</button>
+    </div>
+  </div>
+</div>
+<script>
+let countdownSeconds=0;
+let timerInterval=null;
+let selectedPackage=null;
+let portalCfg={};
+let paymentCfg={};
+let wasAuthenticated=false;
+let statusSeen=false;
+let portalClosing=false;
+let portalCloseTimers=[];
+let statusBusy=false,statusQueuedForce=false;
+let submitting=false;
+let curLang="bn";
+let lastStatus=null;
+let packagesCache=[];
+let freeTrialAvailable=false;
+let freeTrialBusy=false;
+
+// --- Language (from /api/portal, persisted in /config/network.json) --------
+const TR={
+ en:{},
+ bn:{
+  "brand_subtitle":"নিরাপদ ইন্টারনেট গেটওয়ে",
+  "not_connected":"সংযুক্ত নয়",
+  "status_desc_off":"উপরে ভাউচার কোড দিন অথবা নিচ থেকে একটি প্ল্যান বেছে নিন",
+  "connected":"সংযুক্ত",
+  "active_plan":"সক্রিয় প্ল্যান","active_pill":"সক্রিয়",
+  "started":"শুরু","expires":"শেষ হবে","remaining":"বাকি সময়",
+  "btn_update_pkg":"প্যাকেজ পরিবর্তন","btn_another_voucher":"অন্য ভাউচার ব্যবহার","btn_logout":"লগআউট / বিচ্ছিন্ন","btn_disconnect":"বিচ্ছিন্ন হোন",
+  "sec_plans":"ইন্টারনেট প্ল্যান","sec_voucher":"ভাউচার কোড","sec_pay":"কীভাবে পেমেন্ট করবেন","sec_how":"কীভাবে কাজ করে","sec_support":"সহায়তা",
+  "terms_title":"ব্যবহারের শর্তাবলী / ন্যায্য ব্যবহার","admin_panel":"অ্যাডমিন প্যানেল","pay_ref_lbl":"পেমেন্ট রেফারেন্স:",
+  "guide_default":"একটি প্ল্যান বেছে নিন, নিচের নম্বরে বিকাশ বা নগদে পেমেন্ট করুন, তারপর ভাউচার কোড পেতে হোয়াটসঅ্যাপে ট্রানজেকশন আইডি পাঠান।",
+  "ql_plans":"প্ল্যান","ql_pay":"পেমেন্ট","ql_status":"আমার স্ট্যাটাস","ql_logout":"লগআউট",
+  "step1":"উপরে একটি ইন্টারনেট প্ল্যান বেছে নিন এবং এর দাম দেখে নিন।",
+  "step2":"দেখানো বিকাশ বা নগদ নম্বরে পেমেন্ট পাঠান।",
+  "step3":"ট্রানজেকশন আইডি নিয়ে হোয়াটসঅ্যাপে অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।",
+  "step4":"ভাউচার কোড বুঝে নিন এবং উপরে তা দিয়ে সংযুক্ত হোন।",
+  "wa_contact":"হোয়াটসঅ্যাপে সহায়তা নিন","wa_not_cfg":"হোয়াটসঅ্যাপ সহায়তা কনফিগার করা নেই",
+  "connected_title":"সংযুক্ত!","connected_desc":"আপনার ইন্টারনেট সেশন এখন সক্রিয়। নিরাপদে ব্রাউজিং উপভোগ করুন।",
+  "close_hint":"সংযোগ সফল হয়েছে — এখন এই উইন্ডোটি বন্ধ করতে পারেন।",
+  "time_remaining":"বাকি সময়","unlimited":"আনলিমিটেড",
+  "per_session":"প্রতি সেশনে","one_device":"১ ডিভাইস","selected":"নির্বাচিত","paying_for":"পেমেন্ট করছেন",
+  "wa_hello":"হ্যালো, আমি কিনতে চাই","wa_plan":"প্ল্যান","wa_on":"এই নেটওয়ার্কে:","wa_paid":"আমি পেমেন্ট সম্পন্ন করেছি।","wa_txn":"আমার ট্রানজেকশন আইডি:",
+  "unit_day1":"দিন","unit_days":"দিন","unit_h1":"ঘণ্টা","unit_hours":"ঘণ্টা","unit_min1":"মিনিট","unit_mins":"মিনিট",
+  "plan_active":"প্ল্যান সক্রিয়","access_granted":"ইন্টারনেট অ্যাক্সেস দেওয়া হয়েছে","time_limited":"সময়সীমিত",
+  "overlay_plan":"প্ল্যান:","overlay_started":"শুরু:","overlay_expires":"শেষ হবে:",
+  "connecting":"সংযুক্ত হচ্ছে...","connect_btn":"সংযুক্ত হোন",
+  "invalid_format":"ফরম্যাট ভুল। XXXX-XXXX ব্যবহার করুন (অক্ষর ও সংখ্যা)।",
+  "voucher_ok":"ভাউচার গৃহীত! আপনার প্ল্যান এখন সক্রিয়।",
+  "already_conn":"আপনি ইতিমধ্যে এই ভাউচার দিয়ে সংযুক্ত। আপনার বর্তমান প্ল্যান এখনও সক্রিয়।",
+  "logged_out":"আপনি লগআউট হয়েছেন।",
+  "err_server":"সার্ভার পাওয়া যাচ্ছে না। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "err_too_many":"অনেক বেশি চেষ্টা। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।",
+  "err_invalid":"ভাউচার কোড অবৈধ। কোডটি পরীক্ষা করে আবার চেষ্টা করুন।",
+  "err_used":"এই ভাউচারটি আগেই ব্যবহার করা হয়েছে।",
+  "err_revoked":"এই ভাউচারটি বাতিল করা হয়েছে। সহায়তার জন্য যোগাযোগ করুন।",
+  "err_expired":"এই ভাউচারের মেয়াদ শেষ হয়েছে। সহায়তার জন্য যোগাযোগ করুন।",
+  "err_clock":"এই মুহূর্তে ভাউচারের বৈধতা যাচাই করা যাচ্ছে না (সময় সিঙ্ক হয়নি)। সহায়তার জন্য যোগাযোগ করুন।",
+  "err_failed":"প্রমাণীকরণ ব্যর্থ। আবার চেষ্টা করুন।",
+  "copy_btn":"কপি","copied":"কপি হয়েছে!","copy_failed":"কপি করা যায়নি — ম্যানুয়ালি কপি করুন",
+  "call_now":"এখনই কল করুন","call_unavailable":"কল সহায়তা কনফিগার করা নেই",
+  "mac_help_btn":"🔑 র‍্যান্ডম MAC ব্যবহার করছেন? ফোনের আসল MAC ঠিকানা ব্যবহারের নিয়ম জানুন",
+  "mac_modal_title":"ডিভাইসের আসল (ফিজিক্যাল) MAC ঠিকানা ব্যবহার করুন",
+  "mac_modal_intro":"অ্যান্ড্রয়েড ও আইফোন সাধারণত প্রতিটি নেটওয়ার্কের জন্য র‍্যান্ডম Wi-Fi MAC ঠিকানা (Randomized MAC / Private Wi-Fi Address) ব্যবহার করে। এই হটস্পটের জন্য সেটি বন্ধ করুন, যাতে আপনার ভাউচার সেশনে ডিভাইসের একটি নির্দিষ্ট পরিচয় থাকে।",
+  "mac_android_title":"অ্যান্ড্রয়েড",
+  "mac_android_body":"Settings → Wi-Fi → হটস্পটের নামের পাশের গিয়ার/সেটিংস আইকনে চাপ দিন → Privacy (বা MAC address type) → Phone MAC / Device MAC নির্বাচন করুন (Randomized MAC নয়)। তারপর হটস্পট থেকে বিচ্ছিন্ন হয়ে আবার সংযুক্ত হোন।",
+  "mac_iphone_title":"আইফোন (iOS)",
+  "mac_iphone_body":"Settings → Wi-Fi → হটস্পটের নামের পাশের “i” আইকনে চাপ দিন → Private Wi-Fi Address (বা Private Address) বন্ধ করুন → নেটওয়ার্কে আবার যোগ দিন।",
+  "mac_windows_title":"ল্যাপটপ (উইন্ডোজ)",
+  "mac_windows_body":"Settings → Network & Internet → Wi-Fi → Manage known networks → হটস্পট নির্বাচন করুন → Properties → Random hardware addresses বন্ধ করুন। তারপর আবার সংযুক্ত হোন।",
+  "mac_modal_note":"সেটিং বদলের পর হটস্পট থেকে বিচ্ছিন্ন হয়ে আবার সংযুক্ত হোন, তারপর ভাউচার কোড দিন। ফোনের মডেল ও OS সংস্করণ অনুযায়ী মেনুর নাম একটু ভিন্ন হতে পারে।",
+  "close_btn":"বন্ধ করুন",
+  "free_trial_title":"পেমেন্টের জন্য ফ্রি ইন্টারনেট",
+  "free_trial_desc":"বিকাশ বা নগদে পেমেন্ট করার জন্য {m} ফ্রি ইন্টারনেট নিন। প্রতিদিন প্রতিটি ডিভাইস একবার নিতে পারবে (কোনো প্যাকেজ চালু না থাকলে)।",
+  "free_trial_btn":"পেমেন্ট করার জন্য {m} ফ্রি ইন্টারনেট নিন",
+  "free_trial_working":"ফ্রি ইন্টারনেট চালু হচ্ছে...",
+  "free_trial_ok":"ফ্রি ইন্টারনেট চালু হয়েছে! এখন পেমেন্ট করুন।",
+  "free_trial_used":"এই ডিভাইস আজ ফ্রি ইন্টারনেট নিয়েছে। কোনো প্যাকেজ চালু না থাকলে কাল আবার নিতে পারবে।",
+  "free_trial_unavail":"এই মুহূর্তে ফ্রি ইন্টারনেট চালু করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"
+ }
+};
+// Capture the English default text of every static translatable element once,
+// so switching Bangla -> English restores the original strings in place.
+const EN_TEXT={};
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+ const k=el.getAttribute("data-i18n");
+ if(!(k in EN_TEXT))EN_TEXT[k]=el.textContent;
+});
+function t(k,fb){
+ const d=TR[curLang]||{};
+ if(d[k]!==undefined)return d[k];
+ if(curLang!=="en"&&TR.en[k]!==undefined)return TR.en[k];
+ if(fb!==undefined)return fb;
+ if(EN_TEXT[k]!==undefined)return EN_TEXT[k];
+ return k;
+}
+
+const PORTAL_LANG_KEY="famhotspot_portal_lang";
+function savedPortalLang(){
+ try{const v=localStorage.getItem(PORTAL_LANG_KEY);return (v==="en"||v==="bn")?v:"bn"}catch(_){return "bn"}
+}
+function togglePortalLang(){
+ const next=(curLang==="bn")?"en":"bn";
+ applyLang(next);
+ try{localStorage.setItem(PORTAL_LANG_KEY,next)}catch(_){}
+}
+
+function applyLang(lang){
+ curLang=(lang==="bn")?"bn":"en";
+ document.documentElement.lang=curLang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const k=el.getAttribute("data-i18n");
+  const fb=(EN_TEXT[k]!==undefined)?EN_TEXT[k]:null;
+  const v=t(k,fb);
+  if(v!==null)el.textContent=v;
+ });
+ const lt=document.getElementById("langToggleText");
+ if(lt)lt.textContent=(curLang==="bn")?"English":"বাংলা";
+ // Re-render dynamic areas in the new language (no full-page reload).
+ if(packagesCache.length)renderPackages(packagesCache,true);
+ renderSelection();
+ renderWaLink();
+ renderCustomLink();
+ renderFreeTrial();
+ if(lastStatus)renderStatus(lastStatus,false,true);
+ updateTimerDisplay();
+}
+
+// --- Dynamic package rendering (from GET /api/packages) -------------------
+// Fallback matches the firmware defaults (Basic/Standard/Premium) so the
+// portal still works if /api/packages is unavailable.
+const FALLBACK_PACKAGES=[
+ {id:1,name:"Basic",ttl_minutes:120,price_taka:10,description:"",instructions:""},
+ {id:2,name:"Standard",ttl_minutes:360,price_taka:25,description:"",instructions:""},
+ {id:3,name:"Premium",ttl_minutes:1440,price_taka:50,description:"",instructions:""}
+];
+const DEFAULT_INSTRUCTIONS="Pay via bKash or Nagad using the numbers below, then send your Transaction ID on WhatsApp to receive your voucher code.";
+
+function fmtDuration(mins,unlimited){
+ if(unlimited||mins===0||mins===null||mins===undefined)return t("unlimited","Unlimited");
+ mins=Number(mins)||0;
+ if(mins>=1440){const d=mins/1440;return d+" "+(d===1?t("unit_day1","day"):t("unit_days","days"))}
+ if(mins>=60){const h=mins/60;const hs=Number.isInteger(h)?h:h.toFixed(1);return hs+" "+(h===1?t("unit_h1","hour"):t("unit_hours","hours"))}
+ return mins+" "+(mins===1?t("unit_min1","min"):t("unit_mins","mins"))
+}
+function fmtTaka(n){return "\u09F3"+n}
+function fmtDhaka(epoch){
+ if(!epoch)return "\u2014";
+ try{return new Date(epoch*1000).toLocaleString("en-GB",{timeZone:"Asia/Dhaka",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+ catch(_){return new Date(epoch*1000).toLocaleString()}
+}
+
+// --- Portal branding / texts (GET /api/portal) ----------------------------
+async function loadPortal(){
+ try{
+  const r=await fetch("/api/portal",{method:"GET"});
+  if(!r.ok)return;
+  const d=await r.json();
+  if(!d||!d.ok)return;
+  portalCfg=d;
+  freeTrialAvailable=(d.free_trial_available===true||d.free_trial_available===1||d.free_trial_available==="true");
+  // The portal language is local to the customer page (default Bangla, with
+  // the footer switch English/Bangla persisted in localStorage). The admin
+  // Settings -> Language selector only controls the admin panel itself.
+  if(d.title){
+   document.title=d.title;
+   const h=document.getElementById("brandTitle");
+   h.textContent=d.title;
+  }
+  if(d.subtitle){
+   const sub=document.getElementById("brandSubtitle");
+   sub.textContent=d.subtitle;
+   sub.removeAttribute("data-i18n");
+  }
+  if(d.welcome){const w=document.getElementById("welcomeBox");w.textContent=d.welcome;w.style.display="block";}
+  if(d.support){const s=document.getElementById("supportBox");s.textContent=d.support;s.style.display="block";}
+  if(d.terms){document.getElementById("termsText").textContent=d.terms;document.getElementById("termsBox").style.display="block";}
+  renderSelection();
+  renderWaLink();
+  renderCustomLink();
+  renderFreeTrial();
+ }catch(e){console.log("Portal config fetch failed")}
+}
+
+// --- Free internet for payment (GET/POST /api/free-trial) ------------------
+// Shown while the device has not claimed TODAY's trial (Dhaka calendar day;
+// the firmware records MAC + day persistently and flips free_trial_available
+// off). A live package/session hides it until that package ends, and the
+// availability is re-checked quietly so the daily reset appears without a
+// full page reload.
+function freeTrialMinutes(){
+ const n=parseInt((portalCfg||{}).free_trial_min,10);
+ return (isFinite(n)&&n>0)?n:0;
+}
+function renderFreeTrial(){
+ const box=document.getElementById("freeTrialBox");
+ if(!box)return;
+ const mins=freeTrialMinutes();
+ const authed=!!(lastStatus&&lastStatus.authenticated);
+ if(!freeTrialAvailable||!mins||authed){
+  box.style.display="none";
+  return;
+ }
+ const dur=fmtDuration(mins,false);
+ const title=document.getElementById("freeTrialTitle");
+ const desc=document.getElementById("freeTrialDesc");
+ const btn=document.getElementById("freeTrialBtn");
+ if(title)title.textContent=t("free_trial_title","Free internet for payment");
+ if(desc)desc.textContent=t("free_trial_desc","Get {m} free internet to complete your bKash or Nagad payment. Once per device per day (when no package is active).").replace("{m}",dur);
+ if(btn&&!freeTrialBusy)btn.textContent=t("free_trial_btn","Get {m} free internet to make payment").replace("{m}",dur);
+ box.style.display="block";
+}
+let trialRefreshAt=0,trialRefreshing=false;
+async function refreshTrialStatus(force){
+ if(trialRefreshing)return;
+ if(!portalCfg||freeTrialMinutes()<=0)return;
+ if(lastStatus&&lastStatus.authenticated)return;
+ if(freeTrialAvailable&&!force)return;
+ if(document.visibilityState&&document.visibilityState!=="visible"&&!force)return;
+ const now=Date.now();
+ if(!force&&now-trialRefreshAt<30000)return;
+ trialRefreshAt=now;trialRefreshing=true;
+ try{
+  const r=await fetch("/api/free-trial",{method:"GET"});
+  if(r.ok){
+   const d=await r.json();
+   if(d&&d.ok){
+    const mins=parseInt(d.minutes,10);
+    if(isFinite(mins)&&mins>0)portalCfg.free_trial_min=mins;
+    const av=!!d.available;
+    if(av!==freeTrialAvailable){freeTrialAvailable=av;renderFreeTrial();}
+   }
+  }
+ }catch(_){}
+ trialRefreshing=false;
+}
+async function startFreeTrial(){
+ if(freeTrialBusy||!freeTrialAvailable)return;
+ freeTrialBusy=true;
+ const btn=document.getElementById("freeTrialBtn");
+ const fb=document.getElementById("freeTrialFeedback");
+ if(fb){fb.className="form-feedback";fb.textContent="";}
+ if(btn){btn.disabled=true;btn.textContent=t("free_trial_working","Activating free internet...");}
+ let r=null,j=null;
+ try{
+  r=await fetch("/api/free-trial",{method:"POST"});
+  if(r.status===503||r.status===0){
+   await new Promise(x=>setTimeout(x,900));
+   r=await fetch("/api/free-trial",{method:"POST"});
+  }
+  const tx=await r.text();
+  try{j=JSON.parse(tx)}catch(_){}
+ }catch(_){r=null;j=null;}
+ freeTrialBusy=false;
+ if(btn)btn.disabled=false;
+ if(r&&r.ok&&j&&j.ok){
+  freeTrialAvailable=false;
+  if(btn)btn.textContent=t("free_trial_ok","Free internet activated! You can pay now.");
+  setTimeout(()=>{checkStatus(true)},350);
+  return;
+ }
+ if(j&&j.used===true){
+  freeTrialAvailable=false;
+  const fe=document.getElementById("feedbackError");
+  if(fe){fe.className="form-feedback error";fe.textContent=t("free_trial_used","This device has already used today's free internet offer. It can be used again tomorrow if no package is active.");}
+  renderFreeTrial();
+  return;
+ }
+ if(fb){
+  const fallbackMsg=t("free_trial_unavail","Free internet could not be started right now. Please try again shortly.");
+  fb.className="form-feedback error";
+  fb.textContent=(r&&r.status===503)?fallbackMsg:((j&&j.error)||fallbackMsg);
+ }
+ renderFreeTrial();
+}
+
+// Optional custom link button + description configured in Admin -> Captive
+// Portal (shown above "How to Pay" only when the admin checkbox is enabled).
+function renderCustomLink(){
+ const box=document.getElementById("customLinkBox");
+ if(!box)return;
+ const d=portalCfg||{};
+ const enabled=(d.custom_enabled===true||d.custom_enabled===1||d.custom_enabled==="true"||d.custom_enabled==="1");
+ const label=String(d.custom_label||"").trim();
+ const url=String(d.custom_url||"").trim();
+ const desc=String(d.custom_desc||"").trim();
+ if(!enabled||!label||!/^https?:\/\//i.test(url)){
+  box.style.display="none";
+  const a0=document.getElementById("customLinkBtn");
+  if(a0)a0.setAttribute("href","#");
+  return;
+ }
+ const a=document.getElementById("customLinkBtn");
+ a.href=url;
+ document.getElementById("customLinkLabel").textContent=label;
+ const de=document.getElementById("customLinkDesc");
+ de.textContent=desc;
+ de.style.display=desc?"block":"none";
+ box.style.display="block";
+}
+
+// --- Packages --------------------------------------------------------------
+function renderPackages(pkgs,keepSel){
+ packagesCache=pkgs;
+ const wrap=document.getElementById("packageList");
+ wrap.innerHTML="";
+ pkgs.forEach(p=>{packagesById[String(p.id)]=p});
+ // Auto-select the highest-price package by default (or keep the current
+ // selection when re-rendering on a language change).
+ let best=0;
+ pkgs.forEach((p,i)=>{if(p.price_taka>pkgs[best].price_taka)best=i});
+ if(keepSel&&selectedPackage){
+  const k=pkgs.findIndex(p=>String(p.id)===String(selectedPackage.id));
+  if(k>=0)best=k;
+ }
+ pkgs.forEach((p,i)=>{
+  const card=document.createElement("div");
+  card.className="package-card"+(i===best?" selected":"");
+  card.setAttribute("data-plan",String(p.id));
+  card.onclick=function(){selectPlan(this)};
+  const top=document.createElement("div");
+  top.className="package-top";
+  const icon=document.createElement("div");
+  icon.className="package-icon";
+  icon.innerHTML="&#9889;";
+  const info=document.createElement("div");
+  info.className="package-info";
+  const nm=document.createElement("div");
+  nm.className="package-name";
+  nm.textContent=p.name;
+  nm.title=p.name;
+  const dt=document.createElement("div");
+  dt.className="package-detail";
+  dt.textContent=fmtDuration(p.ttl_minutes,p.unlimited)+" \u00B7 "+t("one_device","1 device");
+  info.appendChild(nm);info.appendChild(dt);
+  top.appendChild(icon);top.appendChild(info);
+  card.appendChild(top);
+  if(p.description){
+   const ds=document.createElement("div");
+   ds.className="package-desc";
+   ds.textContent=p.description;
+   card.appendChild(ds);
+  }
+  const price=document.createElement("div");
+  price.className="package-price";
+  const amt=document.createElement("div");
+  amt.className="price-amount";
+  amt.textContent=fmtTaka(p.price_taka);
+  const per=document.createElement("div");
+  per.className="price-period";
+  per.textContent=t("per_session","per session");
+  price.appendChild(amt);price.appendChild(per);
+  card.appendChild(price);
+  wrap.appendChild(card);
+ });
+ selectedPackage=pkgs[best]||null;
+ renderSelection();
+ renderWaLink();
+}
+
+async function loadPackages(){
+ let pkgs=FALLBACK_PACKAGES;
+ try{
+  const r=await fetch("/api/packages",{method:"GET"});
+  if(r.ok){const d=await r.json();if(Array.isArray(d.packages)&&d.packages.length>0)pkgs=d.packages}
+ }catch(e){console.log("Package fetch failed - using fallback")}
+ renderPackages(pkgs);
+}
+
+function selectPlan(el){
+ document.querySelectorAll(".package-card").forEach(c=>c.classList.remove("selected"));
+ el.classList.add("selected");
+ const id=String(el.getAttribute("data-plan"));
+ const found=packagesById[id];
+ if(found){selectedPackage=found;renderSelection();renderWaLink();}
+}
+const packagesById={};
+
+function renderSelection(){
+ const p=selectedPackage;
+ const gp=document.getElementById("guidePkg");
+ const gt=document.getElementById("guideText");
+ const pf=document.getElementById("payFor");
+ if(!p){gp.textContent="";pf.textContent="";return;}
+ gp.textContent=t("selected","Selected")+": "+p.name+" \u2014 "+fmtTaka(p.price_taka)+" \u00B7 "+fmtDuration(p.ttl_minutes,p.unlimited);
+ gt.textContent=(p.instructions&&p.instructions.trim())?p.instructions.trim():t("guide_default",DEFAULT_INSTRUCTIONS);
+ pf.textContent=t("paying_for","Paying for")+": "+p.name+" ("+fmtTaka(p.price_taka)+", "+fmtDuration(p.ttl_minutes,p.unlimited)+")";
+}
+
+// --- Payment info (GET /api/payment) --------------------------------------
+function waDigits(num){return String(num||"").replace(/[^0-9]/g,"");}
+
+function renderWaLink(){
+ const link=document.getElementById("waLink");
+ const label=document.getElementById("waLabel");
+ const call=document.getElementById("callLink");
+ const callLabel=document.getElementById("callLabel");
+ const raw=String(paymentCfg.whatsapp||"").trim();
+ const num=waDigits(raw);
+ const invalid=!num||num.indexOf("000000000")>=0;
+ if(invalid){
+  // Unconfigured placeholder number: keep both buttons visible but disabled.
+  link.classList.add("disabled");
+  link.href="#";
+  label.textContent=raw?("WhatsApp: "+raw):t("wa_not_cfg","WhatsApp support not configured");
+  if(call){call.classList.add("disabled");call.href="#";}
+  if(callLabel)callLabel.textContent=t("call_unavailable","Call support not configured");
+  return;
+ }
+ const title=portalCfg.title||"FAM HOTSPOT";
+ let msg=t("wa_hello","Hello, I want to buy the")+" ";
+ if(selectedPackage){
+  msg+=selectedPackage.name+" "+t("wa_plan","plan")+" ("+fmtTaka(selectedPackage.price_taka)+", "+fmtDuration(selectedPackage.ttl_minutes,selectedPackage.unlimited)+") ";
+ }
+ msg+=t("wa_on","on")+" "+title+". "+t("wa_paid","I have completed the payment.");
+ if(paymentCfg.reference){
+  const ref=String(paymentCfg.reference).replace(/\s+/g," ").trim();
+  if(ref)msg+=" "+ref;
+ }
+ msg+=" "+t("wa_txn","My Transaction ID is: ");
+ link.href="https://wa.me/"+num+"?text="+encodeURIComponent(msg);
+ link.classList.remove("disabled");
+ label.textContent=t("wa_contact","Contact Support on WhatsApp")+(raw?" ("+raw+")":"");
+ if(call){
+  const intl=(raw.indexOf("+")>=0||num.indexOf("880")===0)?"+":"";
+  call.href="tel:"+intl+num;
+  call.classList.remove("disabled");
+ }
+ if(callLabel)callLabel.textContent=t("call_now","Call Now")+(raw?" "+raw:"");
+}
+
+// --- Copy bKash/Nagad number -------------------------------------------------
+// navigator.clipboard needs a secure context (the hotspot portal is plain
+// HTTP), so fall back to a hidden textarea + execCommand("copy").
+function copyTextFallback(text){
+ try{
+  const ta=document.createElement("textarea");
+  ta.value=text;
+  ta.setAttribute("readonly","");
+  ta.style.position="fixed";ta.style.top="-1000px";ta.style.opacity="0";
+  document.body.appendChild(ta);
+  ta.focus();ta.select();
+  try{ta.setSelectionRange(0,text.length)}catch(_){}
+  const ok=document.execCommand("copy");
+  document.body.removeChild(ta);
+  return ok;
+ }catch(_){return false}
+}
+async function copyPayNumber(elId,btn){
+ const el=document.getElementById(elId);
+ const text=el?String(el.textContent||"").trim():"";
+ if(!text||text==="\u2014"||text==="-")return;
+ let ok=false;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);ok=true}
+ }catch(_){}
+ if(!ok)ok=copyTextFallback(text);
+ if(btn){
+  if(btn._t)clearTimeout(btn._t);
+  btn.classList.toggle("copied",ok);
+  btn.textContent=ok?t("copied","Copied!"):t("copy_failed","Copy failed — copy manually");
+  btn._t=setTimeout(()=>{btn.classList.remove("copied");btn.textContent=t("copy_btn","Copy")},1600);
+ }
+}
+
+// --- Real MAC address help modal --------------------------------------------
+function openMacModal(){
+ const m=document.getElementById("macModal");
+ if(!m)return;
+ m.classList.add("show");
+ try{document.body.style.overflow="hidden"}catch(_){}
+}
+function closeMacModal(){
+ const m=document.getElementById("macModal");
+ if(!m)return;
+ m.classList.remove("show");
+ try{document.body.style.overflow=""}catch(_){}
+}
+
+async function loadPayment(){
+ try{
+  const r=await fetch("/api/payment",{method:"GET"});
+  if(!r.ok)return;
+  const d=await r.json();
+  if(!d)return;
+  paymentCfg=d;
+  if(d.bkash_number)document.getElementById("payBkashNum").textContent=d.bkash_number;
+  if(d.nagad_number)document.getElementById("payNagadNum").textContent=d.nagad_number;
+  if(d.bkash_instructions)document.getElementById("payBkashInst").textContent=d.bkash_instructions;
+  if(d.nagad_instructions)document.getElementById("payNagadInst").textContent=d.nagad_instructions;
+  if(d.reference){document.getElementById("payRefText").textContent=d.reference;document.getElementById("payRefBox").style.display="block";}
+  renderWaLink();
+ }catch(_){}
+}
+
+// --- Session timer / status -----------------------------------------------
+function updateTimerDisplay(){
+ let str;
+ if(countdownSeconds<0)str=t("unlimited","Unlimited");
+ else str=`${String(Math.floor(countdownSeconds/3600)).padStart(2,'0')}:${String(Math.floor((countdownSeconds%3600)/60)).padStart(2,'0')}:${String(countdownSeconds%60).padStart(2,'0')}`;
+ const td=document.getElementById("timerDisplay");
+ if(td)td.textContent=str;
+ const to=document.getElementById("timerOverlay");
+ if(to)to.textContent=str;
+}
+
+function startTimer(seconds){
+ clearInterval(timerInterval);
+ countdownSeconds=seconds;
+ updateTimerDisplay();
+ if(seconds<0)return;
+ timerInterval=setInterval(()=>{
+  if(countdownSeconds<=0){
+   clearInterval(timerInterval);
+   countdownSeconds=0;
+   updateTimerDisplay();
+   checkStatus();
+   return;
+  }
+  countdownSeconds--;
+  updateTimerDisplay();
+ },1000);
+}
+
+function renderOverlayMeta(d){
+ const meta=document.getElementById("overlayMeta");
+ if(!meta)return;
+ let html="";
+ if(d.package)html+=t("overlay_plan","Plan:")+" <b>"+escapeHtml(d.package)+"</b><br>";
+ if(d.started_at)html+=t("overlay_started","Started:")+" <b>"+fmtDhaka(d.started_at)+"</b><br>";
+ html+=t("overlay_expires","Expires:")+" <b>"+(d.unlimited?t("unlimited","Unlimited"):(d.expires_at?fmtDhaka(d.expires_at):"\u2014"))+"</b>";
+ meta.innerHTML=html;
+}
+
+function escapeHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function renderStatus(d,forceOverlay,keepTimer){
+ const authed=!!(d&&d.authenticated);
+ // Fresh connection: either a status render right after /auth succeeded
+ // (forceOverlay — voucher form, QR auto-login, or renewing with another
+ // voucher while already connected), or a background poll flipping from
+ // not-connected to connected (first check after the page opened, or an
+ // admin authorizing/adding this client). A page that simply loads while a
+ // session is already active does NOT auto-dismiss.
+ const justConnected=authed&&(!!forceOverlay||(statusSeen?!wasAuthenticated:false));
+ const dot=document.getElementById("statusDot");
+ const lbl=document.getElementById("statusLabel");
+ const desc=document.getElementById("statusDesc");
+ const panel=document.getElementById("sessionPanel");
+ const overlay=document.getElementById("successOverlay");
+ if(authed){
+  dot.className="status-dot online";
+  lbl.className="status-label online";
+  lbl.textContent=t("connected","Connected");
+  desc.textContent=(d.package?(d.package+" "+t("plan_active","plan active")):t("access_granted","Internet access granted"))+(d.unlimited?"":" \u00B7 "+t("time_limited","time limited"));
+  panel.style.display="block";
+  document.getElementById("sessPackage").textContent=d.package||t("active_plan","Active plan");
+  document.getElementById("sessStarted").textContent=fmtDhaka(d.started_at);
+  document.getElementById("sessExpires").textContent=d.unlimited?t("unlimited","Unlimited"):fmtDhaka(d.expires_at);
+  if(!keepTimer)startTimer(typeof d.remaining_seconds==="number"?d.remaining_seconds:-1);
+  else updateTimerDisplay();
+  renderOverlayMeta(d);
+  // Show the full-screen "Connected!" modal right after a fresh login /
+  // voucher acceptance (forceOverlay) or when a status poll sees this client
+  // just became authorized (justConnected).
+  if(forceOverlay||justConnected)overlay.classList.add("show");
+  // Auto-close the portal within 3 seconds once access is active:
+  // - justConnected: voucher / free trial / admin approval -> try
+  //   window.close() (Android CaptivePortalLogin / iOS CNA) and always
+  //   dismiss the Connected modal, even in plain tabs that refuse close().
+  // - page opened (e.g. device captive-portal popup) while the session is
+  //   already active -> silently try to close the portal window / dismiss the
+  //   modal; a normal tab just stays usable on the Connected panel.
+  if(justConnected)schedulePortalClose(350);
+  else if(!statusSeen&&!forceOverlay)schedulePortalClose(250,true);
+ }else{
+  dot.className="status-dot offline";
+  lbl.className="status-label offline";
+  lbl.textContent=t("not_connected","Not Connected");
+  desc.textContent=t("status_desc_off","Enter a voucher code above or select a plan below");
+  panel.style.display="none";
+  overlay.classList.remove("show");
+  const ch=document.getElementById("closeHint");if(ch)ch.style.display="none";
+  cancelPortalClose();
+  clearInterval(timerInterval);
+  timerInterval=null;
+ }
+ const wasAuthed=wasAuthenticated;
+ wasAuthenticated=authed;
+ statusSeen=true;
+ renderFreeTrial();
+ // A package/session just ended (expiry or logout on another tab): ask the
+ // gateway once whether today's free trial is available now.
+ if(wasAuthed&&!authed)refreshTrialStatus(true);
+}
+
+// Best-effort friendly device name shown in the admin Clients list. The
+// ESP8266 DHCP server does not expose hostnames, so the portal derives one
+// from the browser User-Agent and appends it to /status polls (?dn=...).
+function detectDeviceName(){
+ const ua=navigator.userAgent||"";
+ if(/iPhone/i.test(ua))return "iPhone";
+ if(/iPad/i.test(ua))return "iPad";
+ if(/iPod/i.test(ua))return "iPod";
+ if(/PlayStation/i.test(ua))return "PlayStation";
+ if(/Xbox/i.test(ua))return "Xbox";
+ if(/SmartTV|SMART-TV|Tizen|Web0S|BRAVIA|HbbTV|Android TV|\bAFT[A-Z0-9]{3,}\b/i.test(ua))return "Smart TV";
+ if(/Android/i.test(ua)){
+  // Skip an optional locale token ("en-us;") between "Android X;" and model.
+  const m=ua.match(/Android[^;)]*;\s*(?:(?:[a-z]{2}(?:[-_][a-z]{2})?);\s*)?([^;)]+?)(?:\s+Build\/|\s*\)|;)/i);
+  let model=m?m[1].trim():"";
+  model=model.replace(/\s*wv$/i,"").trim();
+  if(model&&!/^(K|U|Mobile|Tablet|Linux)$/i.test(model)&&model.length>=2)return model.slice(0,16);
+  return /Mobile/i.test(ua)?"Android Phone":"Android Tablet";
+ }
+ if(/Windows/i.test(ua))return "Windows PC";
+ if(/Macintosh|Mac OS X/i.test(ua))return "Mac";
+ if(/CrOS/i.test(ua))return "Chromebook";
+ if(/Dalvik/i.test(ua))return "Android Phone";
+ if(/CaptiveNetworkSupport/i.test(ua))return "Apple Device";
+ if(/Linux/i.test(ua))return "Linux PC";
+ return "Web Browser";
+}
+const DEVICE_NAME=detectDeviceName();
+
+async function checkStatus(forceOverlay){
+ // One /status request at a time: the ESP8266 heap is tiny and parallel
+ // requests (poll + visibilitychange + post-auth check) can overlap. A forced
+ // check that arrives mid-flight runs right after the current one.
+ if(statusBusy){if(forceOverlay)statusQueuedForce=true;return}
+ statusBusy=true;
+ try{
+  const r=await fetch("/status?dn="+encodeURIComponent(DEVICE_NAME),{method:"GET"});
+  if(!r.ok){lastStatus={authenticated:false};renderStatus(lastStatus,false);return}
+  const d=await r.json();
+  lastStatus=d;
+  renderStatus(d,!!forceOverlay);
+ }catch(e){
+  // Server unavailable: show offline state, do not leave a stale green banner.
+  lastStatus={authenticated:false};
+  renderStatus(lastStatus,false);
+ }finally{
+  statusBusy=false;
+  if(statusQueuedForce){statusQueuedForce=false;checkStatus(true);}
+ }
+}
+
+// --- Voucher login -----------------------------------------------------------
+function authErrorText(status,j){
+ const e=(j&&j.error)||"";
+ if(status===0||!status)return t("err_server","Server unavailable. Check your connection and try again.");
+ if(status===429||/too many/i.test(e))return t("err_too_many","Too many attempts. Please wait a minute and try again.");
+ if(status===404||/not found/i.test(e))return t("err_invalid","Invalid voucher code. Please check the code and try again.");
+ if(/already/i.test(e))return t("err_used","This voucher has already been used.");
+ if(/revoked/i.test(e))return t("err_revoked","This voucher has been revoked. Please contact support.");
+ if(/expired/i.test(e))return t("err_expired","This voucher has expired. Please contact support.");
+ if(/clock/i.test(e))return t("err_clock","Voucher validity cannot be verified right now (time not synchronized). Please contact support.");
+ return e||t("err_failed","Authentication failed. Please try again.");
+}
+
+async function submitVoucher(e){
+ if(e&&e.preventDefault)e.preventDefault();
+ if(submitting)return;
+ const input=document.getElementById("voucherInput");
+ const btn=document.getElementById("connectBtn");
+ const code=input.value.trim().toUpperCase();
+ const fbS=document.getElementById("feedbackSuccess");
+ const fbE=document.getElementById("feedbackError");
+ fbS.className="form-feedback";fbS.textContent="";
+ fbE.className="form-feedback";fbE.textContent="";
+ if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){
+  fbE.classList.add("error");
+  fbE.textContent=t("invalid_format","Invalid format. Use XXXX-XXXX (letters and numbers).");
+  return;
+ }
+ submitting=true;btn.disabled=true;btn.textContent=t("connecting","Connecting...");
+ try{
+  const r=await fetch("/auth",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:`voucher=${encodeURIComponent(code)}`});
+  const text=await r.text();
+  let j=null;try{j=JSON.parse(text)}catch(_){}
+  if(r.ok&&j&&j.ok){
+   fbS.classList.add("success");
+   fbS.textContent=j.already_active?t("already_conn","You are already connected with this voucher. Your current plan is still active."):t("voucher_ok","Voucher accepted! Your plan is now active.");
+   input.value="";
+   setTimeout(()=>{checkStatus(true)},400);
+  }else{
+   fbE.classList.add("error");
+   fbE.textContent=authErrorText(r.status,j);
+  }
+ }catch(err){
+  fbE.classList.add("error");
+  fbE.textContent=authErrorText(0,null);
+ }
+ submitting=false;btn.disabled=false;btn.textContent=t("connect_btn","Connect");
+}
+
+function showSuccess(){document.getElementById("successOverlay").classList.add("show");}
+
+// Once the package is active, dismiss the portal window: captive-portal
+// windows (Android CaptivePortalLogin / iOS CNA) allow window.close(); plain
+// browser tabs refuse it, so the Connected modal is still auto-dismissed by
+// the same timer (within 3 s of the package becoming active) and the page
+// stays usable on the Connected session panel.
+function schedulePortalClose(delay,silent){
+ if(portalClosing)return;
+ portalClosing=true;
+ const d=(typeof delay==="number"&&delay>=0)?delay:350;
+ const later=(fn,ms)=>{portalCloseTimers.push(setTimeout(fn,ms));};
+ later(()=>{try{window.close()}catch(_){}},d);
+ later(()=>{try{window.open("","_self");window.close()}catch(_){}},d+300);
+ // Guaranteed dismissal well inside 3 s of the package becoming active,
+ // even when the browser refuses window.close() (plain tab): remove the
+ // Connected modal so it never blocks the page, and reset the guard for the
+ // next connection.
+ later(()=>{
+  const ov=document.getElementById("successOverlay");if(ov)ov.classList.remove("show");
+  const h=document.getElementById("closeHint");if(h)h.style.display="none";
+  cancelPortalClose();
+ },Math.min(1500,d+900));
+}
+function cancelPortalClose(){
+ portalCloseTimers.forEach(id=>clearTimeout(id));
+ portalCloseTimers=[];
+ portalClosing=false;
+}
+
+// From the Connected overlay / session panel: jump to plans or voucher entry
+// without disconnecting. Entering a new voucher while connected redeems it
+// and replaces the session with the new package's full duration.
+function hideOverlay(){
+ cancelPortalClose();
+ document.getElementById("successOverlay").classList.remove("show");
+ // The user chose to stay and pick another plan/voucher: allow the next
+ // successful connection to attempt the auto-close again from scratch.
+ const ch=document.getElementById("closeHint");if(ch)ch.style.display="none";
+}
+function updatePackage(){
+ hideOverlay();
+ const sec=document.getElementById("plans");
+ if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function useAnotherVoucher(){
+ hideOverlay();
+ const sec=document.querySelector(".voucher-section");
+ if(sec)sec.scrollIntoView({behavior:"smooth",block:"center"});
+ setTimeout(()=>{const i=document.getElementById("voucherInput");if(i)i.focus();},350);
+}
+
+async function doLogout(){
+ try{await fetch("/logout",{method:"POST"})}catch(_){}
+ clearInterval(timerInterval);
+ document.getElementById("successOverlay").classList.remove("show");
+ const chHint=document.getElementById("closeHint");if(chHint)chHint.style.display="none";
+ wasAuthenticated=false;
+ cancelPortalClose();
+ const fbS=document.getElementById("feedbackSuccess");
+ fbS.className="form-feedback success";
+ const outMsg=t("logged_out","You have been logged out.");
+ fbS.textContent=outMsg;
+ setTimeout(()=>{if(fbS.textContent===outMsg){fbS.className="form-feedback";fbS.textContent="";}},4000);
+ checkStatus();
+ refreshTrialStatus(true);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// QR codes printed on voucher cards open http://<hotspot-ip>/?v=CODE.
+// Grab the code once, strip it from the address bar (so a later reload or
+// logout does not auto-submit it again) and return a normalized XXXX-XXXX.
+function qrVoucherFromUrl(){
+ try{
+  const p=new URLSearchParams(location.search);
+  let code=String(p.get("v")||p.get("voucher")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!code)return "";
+  if(code.length>8)code=code.slice(0,8);
+  try{
+   p.delete("v");p.delete("voucher");
+   const qs=p.toString();
+   history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
+  }catch(_){}
+  if(code.length!==8)return "";
+  return code.slice(0,4)+"-"+code.slice(4);
+ }catch(_){return ""}
+}
+
+// --- Boot --------------------------------------------------------------------
+document.getElementById("voucherInput").addEventListener("input",function(e){
+ let v=this.value.replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+ if(v.length>4)v=v.slice(0,4)+"-"+v.slice(4,8);
+ this.value=v.slice(0,9);
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){closeMacModal();}
+});
+// Returning to an already-open portal tab re-checks the free-trial button
+// (e.g. after Dhaka midnight or after a package expired in the background).
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"){
+  checkStatus();
+  if(!(lastStatus&&lastStatus.authenticated))refreshTrialStatus(true);
+ }
+});
+// Default portal language is Bangla; the footer switch toggles English/Bangla.
+applyLang(savedPortalLang());
+// Boot: load the small JSON sections one at a time (instead of 4 parallel
+// fetches on the ~8 KB heap) and only then start the /status poll.
+(async function bootPortal(){
+ const autoCode=qrVoucherFromUrl();
+ try{await loadPortal()}catch(e){}
+ try{await loadPackages()}catch(e){}
+ try{await loadPayment()}catch(e){}
+ try{await checkStatus()}catch(e){}
+ if(autoCode){
+  const inp=document.getElementById("voucherInput");
+  if(inp)inp.value=autoCode;
+  try{await submitVoucher(null)}catch(_){}
+ }
+ // Fast poll while unauthenticated (1 s) so a package activated by the admin
+ // or another tab closes the portal within 3 s; once authenticated the poll
+ // backs off to 5 s (the countdown keeps running locally). /status is tiny,
+ // and checkStatus() never overlaps requests.
+ const pollStatus=()=>{
+  if(document.hidden){setTimeout(pollStatus,(lastStatus&&lastStatus.authenticated)?5000:1000);return}
+  checkStatus().finally(()=>{
+   refreshTrialStatus(false);
+   setTimeout(pollStatus,(lastStatus&&lastStatus.authenticated)?5000:1000);
+  });
+ };
+ setTimeout(pollStatus,1000);
+})();
+</script>
+</body>
+</html>
