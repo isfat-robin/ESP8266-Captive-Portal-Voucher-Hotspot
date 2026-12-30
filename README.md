@@ -1,10 +1,31 @@
-# FAMHOTSPOT
+<h1 align="center">FAMHOTSPOT</h1>
 
-**ESP8266 Smart Captive Portal & Voucher Wi-Fi Hotspot** — a complete captive portal, voucher/payment manager and web admin dashboard for **NodeMCU 1.0 (ESP-12E, 4 MB flash)**.
+<p align="center">
+  <strong>ESP8266 Smart Captive Portal &amp; Voucher Wi-Fi Hotspot</strong><br>
+  A complete captive portal, voucher / payment manager and web admin dashboard for <strong>NodeMCU 1.0 (ESP-12E, 4 MB flash)</strong>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/isfat-robin/FAMHOTSPOT/releases/latest">
+    <img src="https://img.shields.io/github/v/release/isfat-robin/FAMHOTSPOT?style=for-the-badge&label=Release&color=0A84FF" alt="Latest release">
+  </a>
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License">
+  <img src="https://img.shields.io/badge/Platform-ESP8266%20%2F%20NodeMCU%201.0-2EA44F?style=for-the-badge" alt="Platform ESP8266 NodeMCU">
+  <img src="https://img.shields.io/badge/Portal-বাংলা%20%2F%20English-E7352C?style=for-the-badge" alt="Portal Bangla and English">
+</p>
+
+<p align="center">
+  <a href="https://github.com/isfat-robin/FAMHOTSPOT/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin">
+    <img src="assets/button-firmware.svg" width="300" alt="Download full firmware BIN">
+  </a>
+  <a href="https://github.com/isfat-robin/ESP8266-Flasher/releases/latest">
+    <img src="assets/button-flasher.svg" width="300" alt="Get ESP8266 Flasher">
+  </a>
+</p>
 
 The board joins your router as a Wi-Fi client (STA), broadcasts its own hotspot (SoftAP), NATs internet to connected clients, and controls access through vouchers, packages and a bilingual (বাংলা / English) captive portal. Everything is managed from a responsive web dashboard — no app required.
 
-> **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন ড্যাশবোর্ড দেয়। নিচে ইনস্টল (Windows / Linux / Android), প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
+> **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন ড্যাশবোর্ড দেয়। উপরের **Download Full Firmware BIN** বাটনে ক্লিক করে এক ফাইলের ফার্মওয়্যার নামাতে পারেন; নিচে Windows / Linux / Android ইনস্টল, প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
 
 ---
 
