@@ -1,4 +1,4 @@
-<h1 align="center">ESP8266 Voucher Hotspot</h1>
+<h1 align="center">ESP8266 Captive Portal &amp; Voucher Hotspot</h1>
 
 <p align="center">
   <strong>FAMHOTSPOT — Smart Captive Portal &amp; Voucher Wi-Fi Hotspot</strong><br>
@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest">
-    <img src="https://img.shields.io/github/v/release/isfat-robin/ESP8266-Voucher-Hotspot?style=for-the-badge&label=Release&color=0A84FF" alt="Latest release">
+  <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest">
+    <img src="https://img.shields.io/github/v/release/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot?style=for-the-badge&label=Release&color=0A84FF" alt="Latest release">
   </a>
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License">
   <img src="https://img.shields.io/badge/Platform-ESP8266%20%2F%20NodeMCU%201.0-2EA44F?style=for-the-badge" alt="Platform ESP8266 NodeMCU">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin">
+  <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin">
     <img src="assets/button-firmware.svg" width="300" alt="Download full firmware BIN">
   </a>
   <a href="https://github.com/isfat-robin/ESP8266-Flasher/releases/latest">
@@ -23,9 +23,9 @@
   </a>
 </p>
 
-FAMHOTSPOT (ESP8266 Voucher Hotspot) is a smart captive portal and voucher-based Wi-Fi hotspot system built on the ESP8266 (NodeMCU / ESP-12E, 4 MB). The device connects to your router as a Wi-Fi client (STA), broadcasts its own hotspot (SoftAP), controls internet access for clients through vouchers and packages, and lets you manage the entire system from a full-featured web admin panel. Click the **Download Full Firmware BIN** button above to download the single-file firmware; installation for Windows / Linux / Android, first-time setup, features and troubleshooting are covered below.
+FAMHOTSPOT (ESP8266 Captive Portal & Voucher Hotspot) is a smart captive portal and voucher-based Wi-Fi hotspot system built on the ESP8266 (NodeMCU / ESP-12E, 4 MB). The device connects to your router as a Wi-Fi client (STA), broadcasts its own hotspot (SoftAP), controls internet access for clients through vouchers and packages, and lets you manage the entire system from a full-featured web admin panel. Click the **Download Full Firmware BIN** button above to download the single-file firmware; installation for Windows / Linux / Android, first-time setup, features and troubleshooting are covered below.
 
-> **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT (ESP8266 Voucher Hotspot) হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট সিস্টেম। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ক্লায়েন্টদের ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন প্যানেল থেকে সম্পূর্ণ সিস্টেম নিয়ন্ত্রণ করা যায়। উপরের **Download Full Firmware BIN** বাটনে ক্লিক করে এক ফাইলের ফার্মওয়্যার ডাউনলোড করতে পারেন; নিচে Windows / Linux / Android ইনস্টল, প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
+> **বাংলা সংক্ষিপ্ত:** FAMHOTSPOT (ESP8266 Captive Portal & Voucher Hotspot) হলো ESP8266 (NodeMCU / ESP-12E, 4 MB) ভিত্তিক একটি স্মার্ট ক্যাপ্টিভ পোর্টাল ও ভাউচার-ভিত্তিক ওয়াই-ফাই হটস্পট সিস্টেম। ডিভাইসটি রাউটারের সাথে Wi-Fi ক্লায়েন্ট (STA) হিসেবে যুক্ত হয়ে নিজের হটস্পট (SoftAP) চালায়, ভাউচার/প্যাকেজ দিয়ে ক্লায়েন্টদের ইন্টারনেট অ্যাক্সেস নিয়ন্ত্রণ করে এবং একটি পূর্ণাঙ্গ ওয়েব অ্যাডমিন প্যানেল থেকে সম্পূর্ণ সিস্টেম নিয়ন্ত্রণ করা যায়। উপরের **Download Full Firmware BIN** বাটনে ক্লিক করে এক ফাইলের ফার্মওয়্যার ডাউনলোড করতে পারেন; নিচে Windows / Linux / Android ইনস্টল, প্রথম সেটআপ, ফিচার ও সমস্যা সমাধান দেওয়া আছে।
 
 ---
 
@@ -82,15 +82,15 @@ FAMHOTSPOT (ESP8266 Voucher Hotspot) is a smart captive portal and voucher-based
 
 ## Installation
 
-Choose one of the three installation methods below. All prebuilt files are in **[Releases](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest)**, and the flasher tools are in the separate **[ESP8266-Flasher](https://github.com/isfat-robin/ESP8266-Flasher)** repository.
+Choose one of the three installation methods below. All prebuilt files are in **[Releases](https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest)**, and the flasher tools are in the separate **[ESP8266-Flasher](https://github.com/isfat-robin/ESP8266-Flasher)** repository.
 
 ### Prebuilt firmware images
 
 | File | Size | Flash address | Purpose |
 |---|---|---|---|
-| [`FAMHOTSPOT-NodeMCU-4MB-full.bin`](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin) | 4,194,304 B (4 MB) | `0x000000` | **One-file full image** — firmware + LittleFS combined; flash only this file |
-| [`firmware.bin`](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/firmware.bin) | 480,128 B | `0x000000` | Firmware only (keeps filesystem/settings; separates advanced flashing) |
-| [`littlefs.bin`](https://github.com/isfat-robin/ESP8266-Voucher-Hotspot/releases/latest/download/littlefs.bin) | 1,024,000 B | `0x300000` | LittleFS filesystem only (portal + admin pages; resets settings/vouchers) |
+| [`FAMHOTSPOT-NodeMCU-4MB-full.bin`](https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin) | 4,194,304 B (4 MB) | `0x000000` | **One-file full image** — firmware + LittleFS combined; flash only this file |
+| [`firmware.bin`](https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest/download/firmware.bin) | 480,128 B | `0x000000` | Firmware only (keeps filesystem/settings; separates advanced flashing) |
+| [`littlefs.bin`](https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest/download/littlefs.bin) | 1,024,000 B | `0x300000` | LittleFS filesystem only (portal + admin pages; resets settings/vouchers) |
 
 SHA-256 checksums:
 
@@ -193,7 +193,7 @@ If you need Android's "Sign in to network" auto-popup, **Settings → Hotspot IP
 **Prerequisites:** [PlatformIO Core](https://platformio.org/install/cli) (or VS Code + PlatformIO IDE), Python 3, USB-serial driver.
 
 ```bash
-git clone https://github.com/isfat-robin/ESP8266-Voucher-Hotspot.git
+git clone https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot.git
 cd ESP8266-Voucher-Hotspot
 pio run -e nodemcuv2                 # build firmware -> .pio/build/nodemcuv2/firmware.bin
 pio run -e nodemcuv2 -t buildfs      # build LittleFS -> .pio/build/nodemcuv2/littlefs.bin
