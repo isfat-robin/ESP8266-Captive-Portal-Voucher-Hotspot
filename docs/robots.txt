@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://isfat-robin.github.io/ESP8266-Captive-Portal-Voucher-Hotspot/sitemap.xml

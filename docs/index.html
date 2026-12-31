@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP8266 Captive Portal &amp; Voucher Hotspot | FAMHOTSPOT</title>
+<meta name="description" content="Free open-source ESP8266 captive portal &amp; voucher WiFi hotspot firmware for NodeMCU ESP-12E (4 MB): vouchers, packages, payments and web admin dashboard.">
+<meta name="keywords" content="ESP8266 captive portal, ESP8266 voucher hotspot, NodeMCU captive portal, ESP8266 WiFi hotspot firmware, ESP-12E hotspot, FAMHOTSPOT">
+<meta name="author" content="Isfat Robin">
+<meta name="theme-color" content="#040a14">
+<link rel="canonical" href="https://isfat-robin.github.io/ESP8266-Captive-Portal-Voucher-Hotspot/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- Open Graph / social -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FAMHOTSPOT">
+<meta property="og:title" content="FAMHOTSPOT — ESP8266 Captive Portal &amp; Voucher Hotspot">
+<meta property="og:description" content="Turn a NodeMCU ESP-12E into a voucher WiFi hotspot with a captive portal, packages, bKash/Nagad payments and a web admin dashboard.">
+<meta property="og:url" content="https://isfat-robin.github.io/ESP8266-Captive-Portal-Voucher-Hotspot/">
+<meta property="og:image" content="https://isfat-robin.github.io/ESP8266-Captive-Portal-Voucher-Hotspot/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FAMHOTSPOT — ESP8266 Captive Portal &amp; Voucher Hotspot">
+<meta name="twitter:description" content="Voucher WiFi hotspot firmware for NodeMCU ESP-12E with captive portal, payments and web admin.">
+<meta name="twitter:image" content="https://isfat-robin.github.io/ESP8266-Captive-Portal-Voucher-Hotspot/assets/og-image.png">
+<!-- Structured data: helps Google show the project as a SoftwareApplication -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FAMHOTSPOT — ESP8266 Captive Portal & Voucher Hotspot",
+  "alternateName": ["ESP8266 Captive Portal & Voucher Hotspot", "ESP8266 Voucher Hotspot", "FAMHOTSPOT"],
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "ESP8266 / NodeMCU (Windows, Linux, Android for flashing)",
+  "description": "Open-source ESP8266 captive portal and voucher-based WiFi hotspot firmware for NodeMCU 1.0 ESP-12E (4 MB flash). Bilingual Bangla/English portal, vouchers, packages, bKash & Nagad payment walled garden and a full web admin dashboard.",
+  "url": "https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot",
+  "downloadUrl": "https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest",
+  "codeRepository": "https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot",
+  "softwareVersion": "1.0.0",
+  "datePublished": "2026-12-30",
+  "license": "https://opensource.org/license/mit",
+  "author": {"@type": "Person", "name": "Isfat Robin", "url": "https://github.com/isfat-robin"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "keywords": "ESP8266 captive portal, ESP8266 voucher hotspot, NodeMCU captive portal, ESP-12E WiFi hotspot, WiFi billing hotspot"
+}
+</script>
+<style>
+  :root { color-scheme: dark; --bg:#040a14; --panel:#0a1a30; --line:#16304f; --text:#e6f1fb; --muted:#93a9c0; --cyan:#22d3ee; --orange:#fb923c; --green:#34d399; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { width: min(1080px, 92vw); margin: 0 auto; }
+  header.hero { background: radial-gradient(900px 420px at 88% 8%, rgba(34,211,238,.18), transparent 60%), radial-gradient(700px 380px at 5% 100%, rgba(14,116,144,.22), transparent 60%), linear-gradient(180deg,#040a14,#08182c); border-bottom: 1px solid var(--line); }
+  nav { display:flex; align-items:center; justify-content:space-between; padding: 18px 0; gap: 16px; flex-wrap: wrap; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px; color:var(--text); }
+  .brand .dot { width:26px; height:26px; border-radius:50%; background:var(--cyan); display:grid; place-items:center; }
+  .brand .dot svg { width:14px; height:14px; fill:var(--orange); }
+  nav ul { display:flex; gap:18px; list-style:none; margin:0; padding:0; flex-wrap: wrap; }
+  nav a { color: var(--muted); font-size: 14px; }
+  nav a:hover { color: var(--text); text-decoration: none; }
+  .hero-grid { display:grid; grid-template-columns: 1.25fr .75fr; gap: 36px; align-items:center; padding: 28px 0 56px; }
+  .kicker { display:inline-block; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); border:1px solid rgba(34,211,238,.4); border-radius:999px; padding:4px 12px; }
+  h1 { font-size: clamp(32px, 5vw, 54px); line-height:1.08; margin: 16px 0 14px; letter-spacing:-.5px; }
+  h1 span { color: var(--cyan); }
+  .lead { color: var(--muted); font-size: 18px; max-width: 62ch; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; margin-top: 22px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding: 12px 20px; border-radius: 12px; font-weight: 600; border:1px solid transparent; }
+  .btn:hover { text-decoration:none; }
+  .btn.primary { background: linear-gradient(135deg,#0a84ff,#005a9e); color:#fff; }
+  .btn.ghost { border-color: var(--line); color: var(--text); background: rgba(10,26,48,.7); }
+  .phone { justify-self:end; width: min(260px, 70vw); border: 2px solid #1f4d73; border-radius: 26px; overflow:hidden; box-shadow: 0 24px 70px rgba(0,0,0,.55); background:#0a1424; }
+  .phone img { display:block; width:100%; height:auto; }
+  main { padding: 10px 0 40px; }
+  section { padding: 38px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  h2 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 8px; letter-spacing:-.2px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: linear-gradient(180deg, rgba(12,34,58,.75), rgba(8,22,40,.75)); border:1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .shots { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; align-items:start; }
+  .shots figure { margin:0; background:#08182c; border:1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .shots img { width:100%; border-radius: 9px; display:block; }
+  .shots figcaption { color: var(--muted); font-size: 13px; padding: 8px 4px 2px; }
+  .wide { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items:start; }
+  .wide figure { margin:0; background:#08182c; border:1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .wide img { width:100%; border-radius: 9px; display:block; }
+  .wide figcaption { color: var(--muted); font-size: 13px; padding: 8px 4px 2px; }
+  pre { background:#071426; border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow:auto; font: 14px/1.6 Consolas, "SFMono-Regular", Menlo, monospace; color:#cfe6f5; }
+  .faq details { background: rgba(10,26,48,.65); border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+  .faq summary { cursor:pointer; font-weight:600; }
+  .faq p { margin: 8px 0 0; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .links { display:flex; gap:18px; flex-wrap:wrap; margin-bottom: 8px; }
+  @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } .phone { justify-self:start; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="brand" href="./"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span> FAMHOTSPOT</a>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot">GitHub</a></li>
+      </ul>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">ESP8266 · NodeMCU · ESP-12E · 4 MB</span>
+        <h1>ESP8266 Captive Portal &amp; <span>Voucher Hotspot</span></h1>
+        <p class="lead">FAMHOTSPOT turns a NodeMCU board into a complete WiFi hotspot: captive portal, vouchers and packages, bKash/Nagad payment walled garden, session control and a bilingual (বাংলা / English) web admin dashboard.</p>
+        <div class="btns">
+          <a class="btn primary" href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases/latest/download/FAMHOTSPOT-NodeMCU-4MB-full.bin">Download Full Firmware BIN</a>
+          <a class="btn ghost" href="https://github.com/isfat-robin/ESP8266-Flasher/releases/latest">Get ESP8266 Flasher</a>
+          <a class="btn ghost" href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot">Source on GitHub</a>
+        </div>
+      </div>
+      <div class="phone">
+        <img src="assets/portal-en.webp" width="520" height="1093" alt="FAMHOTSPOT ESP8266 captive portal in English with voucher code field and internet plans">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="features">
+    <h2>What it does</h2>
+    <p class="sub">Everything runs on one ESP8266 board attached to your existing router over WiFi — no separate server or Raspberry Pi.</p>
+    <div class="cards">
+      <div class="card"><h3>Captive portal (বাংলা / English)</h3><p>Mobile-first portal with packages, voucher redemption, free trial, payment instructions and live session countdown.</p></div>
+      <div class="card"><h3>Voucher engine</h3><p>Up to 150 vouchers, <code>XXXX-XXXX</code> codes, admin and free-trial codes, custom validity, revoke and printable QR voucher cards.</p></div>
+      <div class="card"><h3>Packages &amp; payments</h3><p>Up to 8 plans with price and duration, bKash/Nagad numbers and a payment walled garden that keeps payment sites reachable.</p></div>
+      <div class="card"><h3>Hard network enforcement</h3><p>DNS captive redirect plus NetFilter, an IP-layer firewall that blocks unauthenticated clients before they use NAPT slots.</p></div>
+      <div class="card"><h3>Session control</h3><p>16 concurrent sessions, pause/resume for short plans, live client list, per-client disconnect and MAC blocklist.</p></div>
+      <div class="card"><h3>Web admin dashboard</h3><p>Dark responsive SPA with Dashboard, Vouchers, Packages, Clients, Payment, Network, Portal and Settings plus backup/restore.</p></div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <h2>Screenshots</h2>
+    <p class="sub">Real screenshots from a NodeMCU ESP-12E running FAMHOTSPOT.</p>
+    <div class="shots">
+      <figure><img src="assets/portal-bn.webp" width="520" height="1093" loading="lazy" alt="ESP8266 captive portal in Bangla with voucher and package cards"><figcaption>Captive portal — বাংলা</figcaption></figure>
+      <figure><img src="assets/portal-en.webp" width="520" height="1093" loading="lazy" alt="ESP8266 captive portal in English with voucher input and internet plans"><figcaption>Captive portal — English</figcaption></figure>
+      <figure><img src="assets/portal-connected.webp" width="520" height="1125" loading="lazy" alt="Connected hotspot session with active plan and countdown"><figcaption>Connected session with countdown</figcaption></figure>
+    </div>
+    <div class="wide" style="margin-top:16px">
+      <figure><img src="assets/admin-dashboard.webp" width="900" height="1096" loading="lazy" alt="FAMHOTSPOT admin dashboard showing system overview, voucher usage and diagnostics"><figcaption>Admin dashboard</figcaption></figure>
+      <figure><img src="assets/admin-vouchers.webp" width="900" height="998" loading="lazy" alt="Voucher management tab with generated voucher codes"><figcaption>Voucher management</figcaption></figure>
+      <figure><img src="assets/admin-network.webp" width="900" height="1028" loading="lazy" alt="Hotspot network settings tab"><figcaption>Network settings</figcaption></figure>
+      <figure><img src="assets/voucher-print-preview.webp" width="900" height="1250" loading="lazy" alt="Printable voucher cards with QR codes"><figcaption>Printable QR voucher cards</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install in three steps</h2>
+    <p class="sub">Flash one merged 4 MB image, join the hotspot and open the admin panel.</p>
+    <pre><code>1. Download FAMHOTSPOT-NodeMCU-4MB-full.bin (release v1.0.0)
+2. Flash it at address 0x000000 with ESP8266 Flasher (Windows / Linux / Android)
+3. Connect to the FAMHOTSPOT-Diag WiFi and open http://192.168.4.1/admin</code></pre>
+    <p>No COM port? Run the bundled CH340 + CP210x driver installer:
+      <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/tree/main/drivers">Windows <code>.bat</code> / Linux <code>.sh</code></a>.
+      Full instructions: <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot#readme">README</a>.</p>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>Frequently asked questions</h2>
+    <details open>
+      <summary>What hardware do I need for this ESP8266 captive portal?</summary>
+      <p>A NodeMCU 1.0 board with an ESP-12E (or ESP-12F/12S) module and <strong>4 MB flash</strong>, a USB data cable and a 2.4 GHz router with internet access. 1 MB / 2 MB boards are too small for the firmware plus LittleFS.</p>
+    </details>
+    <details>
+      <summary>How is FAMHOTSPOT different from WiFiManager or a phishing captive portal?</summary>
+      <p>It is a full hotspot system: vouchers, packages, sessions, a payment walled garden, an IP-layer firewall and a web admin dashboard. It is meant for running your own paid/free WiFi hotspot, not for capturing credentials.</p>
+    </details>
+    <details>
+      <summary>Is it free and open source?</summary>
+      <p>Yes. MIT License — source code, firmware releases and the cross-platform ESP8266 Flasher are all on GitHub.</p>
+    </details>
+    <details>
+      <summary>Can I use it for a small WiFi hotspot business with bKash or Nagad?</summary>
+      <p>You can publish packages, prices, bKash/Nagad numbers and instructions, and issue vouchers after payment. Payment confirmation is manual; the portal support page also links to WhatsApp for sending payment references.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot">GitHub repository</a>
+      <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/releases">Releases</a>
+      <a href="https://github.com/isfat-robin/ESP8266-Flasher">ESP8266 Flasher</a>
+      <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot/blob/main/drivers/README.md">Driver installer</a>
+      <a href="https://github.com/isfat-robin">Isfat Robin</a>
+    </div>
+    <p>MIT License © 2026 Isfat Robin · ESP8266, NodeMCU and ESP-12E are trademarks of their respective owners.</p>
+  </div>
+</footer>
+</body>
+</html>
