@@ -45,6 +45,54 @@
   "keywords": "ESP8266 captive portal, ESP8266 voucher hotspot, NodeMCU captive portal, ESP-12E WiFi hotspot, WiFi billing hotspot"
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What hardware do I need for this ESP8266 captive portal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A NodeMCU 1.0 board with an ESP-12E (or ESP-12F/12S) module and 4 MB flash, a USB data cable and a 2.4 GHz router with internet access. 1 MB / 2 MB boards are too small for the firmware plus LittleFS."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is FAMHOTSPOT different from WiFiManager or a phishing captive portal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is a full hotspot system: vouchers, packages, sessions, a payment walled garden, an IP-layer firewall and a web admin dashboard. It is meant for running your own paid or free WiFi hotspot, not for capturing credentials."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it free and open source?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. MIT License — source code, firmware releases and the cross-platform ESP8266 Flasher are all on GitHub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use it for a small WiFi hotspot business with bKash or Nagad?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can publish packages, prices, bKash/Nagad numbers and instructions, and issue vouchers after payment. Payment confirmation is manual; the portal support page also links to WhatsApp for sending payment references."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I flash the ESP8266 captive portal voucher firmware?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Download FAMHOTSPOT-NodeMCU-4MB-full.bin from the GitHub release, flash it at address 0x000000 with ESP8266 Flasher on Windows, Linux or Android, then join FAMHOTSPOT-Diag WiFi and open http://192.168.4.1/admin."
+      }
+    }
+  ]
+}
+</script>
 <style>
   :root { color-scheme: dark; --bg:#040a14; --panel:#0a1a30; --line:#16304f; --text:#e6f1fb; --muted:#93a9c0; --cyan:#22d3ee; --orange:#fb923c; --green:#34d399; }
   * { box-sizing: border-box; }
@@ -106,6 +154,7 @@
       <a class="brand" href="./"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span> FAMHOTSPOT</a>
       <ul>
         <li><a href="#features">Features</a></li>
+        <li><a href="#guide">How it works</a></li>
         <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#install">Install</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -171,6 +220,19 @@
       Full instructions: <a href="https://github.com/isfat-robin/ESP8266-Captive-Portal-Voucher-Hotspot#readme">README</a>.</p>
   </section>
 
+  <section id="guide">
+    <h2>ESP8266 captive portal voucher — how it works</h2>
+    <p class="sub">A complete voucher WiFi hotspot on a single NodeMCU ESP-12E board, with no Raspberry Pi or external server.</p>
+    <h3>Captive portal with voucher codes</h3>
+    <p>When a phone joins the hotspot WiFi, the ESP8266 captive portal opens automatically and asks for a voucher code or a package. Customers can buy a plan, enter a <code>XXXX-XXXX</code> voucher, or start a free trial. Sessions are tracked on the board with a live countdown, and the portal is available in both বাংলা and English.</p>
+    <h3>Voucher management for a WiFi hotspot business</h3>
+    <p>Generate up to 150 vouchers with custom validity, print QR voucher cards, create admin codes or free-trial codes, revoke codes and watch usage from the web dashboard. Packages carry a price and duration, and bKash/Nagad numbers plus a payment walled garden let buyers complete payment before redeeming a voucher.</p>
+    <h3>Real hotspot security, not a phishing page</h3>
+    <p>FAMHOTSPOT enforces access with a DNS captive redirect and a NetFilter IP-layer firewall that blocks unauthenticated clients before they can use NAT slots. It supports 16 concurrent sessions, pause/resume for short plans, a live client list, per-client disconnect and a MAC blocklist — the features you expect from ESP8266 WiFi hotspot firmware.</p>
+    <h3>Works with an existing router</h3>
+    <p>The ESP8266 connects to your 2.4 GHz router as a WiFi client (or runs its own soft-AP for diagnostics), so internet traffic still passes through the router you already own. Setup takes three steps: flash the merged 4 MB BIN, join the hotspot and open the admin dashboard.</p>
+  </section>
+
   <section id="faq" class="faq">
     <h2>Frequently asked questions</h2>
     <details open>
@@ -188,6 +250,10 @@
     <details>
       <summary>Can I use it for a small WiFi hotspot business with bKash or Nagad?</summary>
       <p>You can publish packages, prices, bKash/Nagad numbers and instructions, and issue vouchers after payment. Payment confirmation is manual; the portal support page also links to WhatsApp for sending payment references.</p>
+    </details>
+    <details>
+      <summary>How do I flash the ESP8266 captive portal voucher firmware?</summary>
+      <p>Download <code>FAMHOTSPOT-NodeMCU-4MB-full.bin</code> from the GitHub release, flash it at address <code>0x000000</code> with <a href="https://isfat-robin.github.io/ESP8266-Flasher/">ESP8266 Flasher</a> (Windows, Linux or Android), then join <code>FAMHOTSPOT-Diag</code> WiFi and open <code>http://192.168.4.1/admin</code>.</p>
     </details>
   </section>
 </main>
